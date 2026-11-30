@@ -1,0 +1,7 @@
+# 這個專案只需要 PyTorch，其他用到的都是 Python 標準函式庫。
+# 開發時的環境：Python 3.14、torch 2.11.0+cu128（CUDA 12.8）。
+#
+# 直接 pip install -r requirements.txt 在 Windows 上會裝到 CPU 版。
+# 要用 NVIDIA GPU 訓練，改用 PyTorch 官方的 CUDA index：
+#   pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0

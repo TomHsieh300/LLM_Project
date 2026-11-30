@@ -17,6 +17,16 @@
 
 ## 快速開始
 
+第一次使用先建立環境並安裝 PyTorch（要用 GPU 的話，安裝方式見 `requirements.txt` 裡的說明）：
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+之後每次只要啟動環境：
+
 ```bash
 .venv\Scripts\activate
 ```
