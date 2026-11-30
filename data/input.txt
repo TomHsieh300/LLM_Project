@@ -1,0 +1,113 @@
+# 迷你 GPT：從零開始理解大型語言模型
+
+這個專案用大約 300 行 Python（PyTorch），實作了一個跟 GPT / Claude **架構相同**、只是**小一百萬倍**的語言模型，可以在你的筆電（RTX 500 4GB）上幾分鐘訓練完。
+
+## 檔案
+
+| 檔案 | 內容 |
+|---|---|
+| `model.py` | **重點**。Transformer 本體：注意力、MLP、Block、生成迴圈，每行都有中文註解 |
+| `tokenizer.py` | 字元級 tokenizer：文字 ↔ 數字 |
+| `train.py` | 訓練迴圈：預測下一個字 → 算 loss → 反向傳播 → 更新權重 |
+| `generate.py` | 載入模型，給開頭讓它接著寫 |
+| `make_data.py` / `quiz_add.py` | 加法實驗：測試模型是「學會規則」還是「死背」 |
+
+## 快速開始
+
+```bash
+.venv\Scripts\activate
+```
+
+**實驗一：學加法**（最能看出「學習」這件事）
+
+```bash
+python make_data.py
+```
+
+```bash
+python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 64
+```
+
+```bash
+python quiz_add.py --ckpt out/add.pt
+```
+
+**實驗二：學寫文章**（任何 UTF-8 純文字檔都可以，越多越好，至少 1MB 效果才明顯）
+
+```bash
+python train.py --data data/input.txt --out out/text.pt
+```
+
+```bash
+python generate.py --ckpt out/text.pt --prompt "注意力" --tokens 200
+```
+
+---
+
+## LLM 的原理（精簡版）
+
+### 1. 它只做一件事：預測下一個 token
+
+輸入「今天天氣很」，模型輸出詞彙表裡每個字的機率：「好」40%、「熱」25%、「冷」15%……挑一個接上去，再預測下一個。ChatGPT、Claude 的回答就是這樣一個字一個字「接龍」出來的（`model.py` 的 `generate()`）。
+
+### 2. Transformer 是怎麼預測的
+
+```
+文字 → Tokenizer → token 編號 → Embedding（變成向量）+ 位置向量
+     → [ 注意力 → MLP ] × N 層
+     → 輸出每個 token 的機率
+```
+
+- **Embedding**：每個 token 變成一個向量，訓練後意思相近的字向量也相近。
+- **自注意力（Self-Attention）**：每個字去「看」前面所有字，決定哪些跟自己有關。例如「小明把蘋果給了小華，**他**很開心」，「他」需要注意到「小華」。這是 Transformer 的核心發明（2017 年論文 *Attention Is All You Need*）。
+- **MLP**：每個位置各自做非線性加工，大量「知識」存在這裡。
+- **殘差連接 + LayerNorm**：讓網路可以疊到上百層還訓練得動。
+
+### 3. 為什麼 Transformer 讓 AI 變這麼強？
+
+Transformer 本身不是魔法，它強在**三件事剛好湊在一起**：
+
+1. **可以平行訓練**：舊的 RNN 必須一個字一個字依序處理；Transformer 一次處理整段，完美契合 GPU，於是能用上巨量算力。
+2. **任意距離的關聯**：注意力讓第 1 個字和第 10000 個字可以直接互動，不會像 RNN 那樣「傳話傳到忘記」。
+3. **Scaling Law（規模定律）**：研究發現，只要把**參數、資料、算力**一起放大，loss 就會穩定、可預測地下降。而且到某個規模後會「湧現」新能力（推理、寫程式、翻譯）。
+
+所以真正的原因是：**一個簡單、可擴展的架構 + 網路上幾乎所有的文字 + 巨量 GPU**。為了把「下一個字」猜準，模型被迫學會文法、事實、邏輯，甚至一些推理能力。
+
+### 4. 從「接龍機器」到「聊天助理」
+
+| 階段 | 做什麼 | 本專案有嗎 |
+|---|---|---|
+| 預訓練 | 在海量文字上預測下一個字 | ✅（小規模） |
+| 指令微調 (SFT) | 用「問題 → 好回答」範例繼續訓練，學會對話格式 | ❌ 可當進階練習 |
+| RLHF / RLAIF | 用人類或 AI 回饋強化，讓回答更有幫助、更安全 | ❌ |
+
+### 5. 本專案 vs 真實 LLM
+
+| | 本專案 | 大型 LLM |
+|---|---|---|
+| 參數 | ~80 萬 | 數百億～上兆 |
+| 層數 | 4 | 數十～上百 |
+| 上下文 | 128 字元 | 數十萬 token |
+| Tokenizer | 單一字元 | BPE 子詞 |
+| 訓練資料 | 幾 MB | 數兆 token |
+| 訓練成本 | 筆電幾分鐘 | 上萬張 GPU 數月 |
+
+**架構幾乎一樣，差的是規模。** 這就是 Scaling Law 的意思。
+
+---
+
+## 建議學習路線 / 練習題
+
+1. 讀 `model.py`，從 `GPT.forward()` 開始往下追。
+2. 跑加法實驗，觀察 train loss 與 val loss 的變化。
+3. **調參數觀察**：`--n_layer 1` vs `--n_layer 6`；`--n_embd 32` vs `256`。模型變大一定變好嗎？
+4. **故意過擬合**：用很小的文字檔訓練很久，看 val loss 何時開始上升（模型開始死背）。
+5. **拿掉注意力遮罩**（`masked_fill` 那行）：train loss 會異常地低，為什麼？（提示：它偷看了答案）
+6. **溫度**：`generate.py --temperature 0.3` vs `1.5`，比較輸出差異。
+7. 進階：把 tokenizer 換成 BPE（可參考 `tiktoken` 套件）；做一個小型指令微調資料集。
+
+## 延伸資源
+
+- Andrej Karpathy《Let's build GPT: from scratch, in code, spelled out》（YouTube）—— 本專案的設計靈感
+- *Attention Is All You Need*（Vaswani et al., 2017）
+- 3Blue1Brown 的 Transformer / 注意力機制視覺化影片

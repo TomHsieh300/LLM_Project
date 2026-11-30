@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+
+# 訓練產生的 checkpoint（跑 train.py 會重新產生）
+out/
+
+# 加法資料（跑 make_data.py 會重新產生）
+data/add.txt
+
+.claude/
+.codegraph/
