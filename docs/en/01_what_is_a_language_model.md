@@ -1,12 +1,12 @@
 **English** | [繁體中文](../zh-TW/01_語言模型是什麼.md)
 
-# Lesson 1: What Is a Language Model
+# Lesson 1: What is a language model?
 
 ## Learning goals
 
 - Understand the only thing an LLM does: predict the next token
 - Understand why "predicting the next word" can produce behavior that looks intelligent
-- Know which problem the Transformer solved in history
+- Know which problems the Transformer solved when it appeared
 
 ---
 
@@ -57,7 +57,7 @@ When the training data is **the text of the whole internet** and the model is bi
 | 1990s | **N-gram**: count how often "when the previous two words are X, the next word is Y" | Can only see a very short context, and understands no meaning at all |
 | 2010s | **RNN / LSTM**: a neural network reads one word at a time and passes its memory along | ① Must process in order, **cannot run in parallel**, so training is slow ② With a long sentence it **forgets the beginning** |
 | 2017 | **Transformer** (paper *Attention Is All You Need*) | Solved both problems above |
-| 2018~ | GPT, BERT, GPT-3, ChatGPT, Claude… | Scale the Transformer up and up |
+| 2018 onward | GPT, BERT, GPT-3, ChatGPT, Claude… | Scale the Transformer up and up |
 
 > 📖 When you read *Attention Is All You Need*, note this: the first sentence of the abstract says the leading models at the time were RNNs or CNNs. That describes the **old methods**. The Transformer removed both (dispensing with recurrence and convolutions entirely). So you don't need to learn CNNs before learning LLMs.
 
@@ -87,7 +87,7 @@ The abstract of OpenAI's 2020 paper *Scaling Laws for Neural Language Models* sa
 |---|---|---|
 | Parameters | ~800K | 175 billion (≈ 200,000x) |
 | Layers | 4 | 96 |
-| Training data | Under 1 MB (the addition data is 736 KB) | 570 GB from partly filtered Common Crawl (45 TB before filtering), plus other datasets |
+| Training data | Under 1 MB (the addition data is 736 KB) | 570 GB of filtered Common Crawl (45 TB before filtering), plus other datasets |
 | Training hardware | Laptop GPU, 1 to 2 minutes | A V100 GPU cluster. The paper does not give the number of GPUs or the time. It only says it used "several thousand petaflop/s-days" |
 
 So once you understand the roughly 180 lines of `model.py`, you understand the skeleton of GPT.

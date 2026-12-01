@@ -49,7 +49,7 @@ python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 6
 python quiz_add.py --ckpt out/add.pt
 ```
 
-**Experiment 2: learning to write** (any UTF-8 plain-text file works; more is better, and you need at least 1 MB for a clear effect)
+**Experiment 2: learning to write** (any UTF-8 plain-text file works; more is better, and you need at least 1 MB for a clear effect; the bundled `data/input_en.txt` is only a 7 KB sample, so the model will mostly memorize it)
 
 ```bash
 python train.py --data data/input_en.txt --out out/text.pt
@@ -120,7 +120,7 @@ So the real reason is **a simple, scalable architecture + nearly all the text on
 | Layers | 4 | GPT-3: 96 |
 | Context | 128 characters | GPT-3: 2,048 tokens |
 | Tokenizer | single characters | BPE subwords |
-| Training data | a few MB | GPT-3: 570 GB of filtered Common Crawl (part of its data) |
+| Training data | under 1 MB (the addition data) | GPT-3: 570 GB of filtered Common Crawl (part of its data) |
 | Training hardware | a laptop GPU, about 1 minute | GPT-3: a V100 GPU cluster; GPU count and training time not disclosed |
 
 **The architecture is almost the same. The difference is scale.** That is what scaling laws are about.

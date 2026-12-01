@@ -47,7 +47,7 @@ python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 6
 python quiz_add.py --ckpt out/add.pt
 ```
 
-**實驗二：學寫文章**（任何 UTF-8 純文字檔都可以，越多越好，至少 1MB 效果才明顯）
+**實驗二：學寫文章**（任何 UTF-8 純文字檔都可以，越多越好，至少 1MB 效果才明顯；附的 `data/input.txt` 只是 5 KB 的範例，模型大多會把它背下來）
 
 ```bash
 python train.py --data data/input.txt --out out/text.pt
@@ -118,7 +118,7 @@ Transformer 本身不是魔法，它強在**三件事剛好湊在一起**：
 | 層數 | 4 | GPT-3：96 |
 | 上下文 | 128 字元 | GPT-3：2,048 token |
 | Tokenizer | 單一字元 | BPE 子詞 |
-| 訓練資料 | 幾 MB | GPT-3：Common Crawl 部分過濾後 570 GB |
+| 訓練資料 | 不到 1 MB（加法資料） | GPT-3：Common Crawl 部分過濾後 570 GB |
 | 訓練硬體 | 筆電 GPU，約 1 分鐘 | GPT-3：V100 GPU 叢集，張數與時間未公布 |
 
 **架構幾乎一樣，差的是規模。** 這就是 Scaling Law 的意思。

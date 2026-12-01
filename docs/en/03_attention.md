@@ -202,4 +202,4 @@ print(torch.softmax(att2, dim=-1))   # the upper triangle should be all 0
 
 </details>
 
-**Next lesson** → [Lesson 4: Building the Transformer](04_transformer_block.md)
+**Next lesson** → [Lesson 4: Assembling the Transformer](04_transformer_block.md)

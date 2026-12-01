@@ -1,6 +1,6 @@
 **English** | [繁體中文](../zh-TW/08_邁向真正的LLM_規劃.md)
 
-# Lesson 8 Plan: From a Mini GPT to Real LLM Training Experience
+# Lesson 8 plan: from a mini GPT to real LLM training experience
 
 > This is a **plan**, not a lesson. After you finish Lesson 7, turn each stage of this plan into a full lesson.
 > Revised 2026-11-24: every statement is marked as a "verified fact", "measured locally", or "not yet verified". Sources are listed at the end.
@@ -9,7 +9,7 @@
 
 Build the foundation needed for CMU 11-768 "AI Agents", and finish the parts that can run on this laptop (RTX 500, 4GB VRAM).
 
-## 1. Verified facts
+## I. Verified facts
 
 ### 1. CMU 11-768 (course site cmu-agents.com, read directly)
 
@@ -33,13 +33,13 @@ A3 algorithm details (original text): the advantage is `A_i = r_i − (1/G)·Σ 
 
 ### 2. Harvard CS2680 (course site cs2680.com, read directly)
 
-Earlier I said this course was "free and public, with recordings online, and the only prerequisite is Python + PyTorch". **After checking, that was wrong.** Corrections:
+An earlier version of this plan said this course was "free and public, with recordings online, and the only prerequisite is Python + PyTorch". **After checking, that was wrong.** Corrections:
 
 - **Prerequisite, original text**: "CS61, and at least one graduate-level course in computer systems. Comfort with Python and PyTorch is assumed."
 - **No recordings.** Original text from the policy page FAQ: "Will lectures be recorded? No, the lectures will not be recorded."
 - **No compute for auditors**: "We are not able to provide access to computing for auditing students."
 - **Resources the assignments need**: Claude Code ("required in every assignment"), a model API provided by the course, and "one RTX PRO 4500 (32 GB)" for Assignments 4 and 5.
-- **What is visible**: the schedule, reading links for each session, links to slide PDFs (the links exist, but I did not download them, so whether they are publicly readable is **not yet verified**), and the students' public blog (blog.cs2680.com).
+- **What is visible**: the schedule, reading links for each session, links to slide PDFs (the links exist, but the PDFs were not downloaded, so whether they are publicly readable is **not yet verified**), and the students' public blog (blog.cs2680.com).
 - **Schedule**: Part I is agents (how Claude Code works, context management and tool design, multi-agent, memory, evaluation, cost). Part II is LLM serving (intro to GPUs, batching / paging / parallelism, speculative decoding, KV-cache, pruning and quantization, prefix caching, routing).
 
 **Conclusion**: for people outside Harvard, CS2680 works only as a **reading list** (schedule + readings + possibly slides). It is not a course you can follow along with. The Part II topics relate to Lesson 9 (deployment).
@@ -84,20 +84,20 @@ Note: chapters pin different `hello-agents` versions (0.1.1, 0.2.5, 0.2.7). Ch 4
 | 8 layers, n_embd 512 | 30.5M | 32 | 2913 ms | 4300 MiB (over 4GB, spills into shared memory, 7x slower) |
 | 8 layers, n_embd 512 | 30.5M | 16 | 386 ms | 2390 MiB |
 
-Converted: the 14.6M model runs 5000 steps in about 33 minutes. The 30.5M model needs batch 16 and runs 5000 steps in about 32 minutes.
+At these speeds, the 14.6M model runs 5000 steps in about 33 minutes. The 30.5M model needs batch 16 and runs 5000 steps in about 32 minutes.
 
-## 2. What this laptop can and cannot do
+## II. What this laptop can and cannot do
 
 | Approach | Status | Basis |
 |---|---|---|
 | Train a 15M to 30M parameter GPT from scratch | ✅ **Measured** | Table above |
-| LoRA fine-tune a model of about 0.5B | ⚠️ **Not yet measured** | Hello-Agents Ch 11 says 4GB uses batch_size 1-2 (for Qwen3-0.6B). Model weights in fp16 are about 1GB (494M × 2 bytes, calculated). Whether it really runs is known only after downloading the model and trying |
+| LoRA fine-tune a model of about 0.5B | ⚠️ **Not yet measured** | Hello-Agents Ch 11 says to use batch_size 1-2 with 4GB of memory (for Qwen3-0.6B). Model weights in fp16 are about 1GB (494M × 2 bytes, calculated). Whether it really runs is known only after downloading the model and trying |
 | 4-bit quantization (QLoRA) | ⚠️ **Not yet measured** | bitsandbytes officially supports this environment, but it has not been installed on this machine |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌ (fp16) / ⚠️ 4-bit **not yet verified** | The 4.6GB of weights exceeds 4GB VRAM. A 4-bit load should fit in theory, but it is a custom architecture, and the model card does not say whether `peft` and `bitsandbytes` work with it |
 | Full fine-tune of 0.5B | ❌ | In fp32 each parameter needs weight + gradient + two Adam moments = 16 bytes, 494M × 16 ≈ 7.9GB, over 4GB |
 | 11-768 A3 training | ❌ | Needs 2 to 4 H100s |
 
-## 3. Stage plan
+## III. Stage plan
 
 ### Stage 1: Scale up your own GPT (optional, about half a day)
 
@@ -109,9 +109,9 @@ Use the 14.6M config (6 layers, n_embd 384, block_size 256, batch 32), and switc
 ### Stage 2: SFT on the mini GPT (about 1 day)
 
 1. Use the model from Stage 1 or Lesson 7 as the base
-2. Make 200 to 500 examples in the form "問：…\n答：…" (Q: … A: …)
+2. Make 200 to 500 examples in the form "Q: …\nA: …"
 3. Keep training with the same `train.py`, and compare the output for the same prompt before and after SFT
-4. Extension: compute the loss only on tokens after "答：" (loss masking)
+4. Extension: compute the loss only on tokens after "A:" (loss masking)
 
 This maps to 11-768 session 8, "Training 1: Supervised Fine-Tuning (SFT)". You can watch that recording first.
 
@@ -145,7 +145,7 @@ The original plan was a small DPO experiment. After checking, it now follows the
 1. **Concepts**: policy, reward, REINFORCE, group advantage. Watch the 11-768 recordings for session 9, "Reinforcement Learning Basics", and session 11, "Advanced RL Algorithms"
 2. **Hand-write REINFORCE and GRPO on your own mini GPT**: use the addition task, reward = 1 for a correct answer. Sample G answers per prompt, and compute the advantage with the A3 formula `A_i = r_i − mean(r)`. The model has only 800K parameters, so it will definitely run, and you write every line of the training loop yourself
 3. **Read A3's `ASSIGNMENT.md` and run its tests and data pipeline locally** (the docs state no GPU is needed). Implement `compute_group_advantages` and the other functions until the tests pass. Skip the training step
-4. Optional: follow Hello-Agents Ch 11 and run GRPO once on Qwen3-0.6B + GSM8K. It says 4GB uses batch_size 1-2, and GRPO uses more memory than SFT. If the laptop cannot run it, use Colab
+4. Optional: follow Hello-Agents Ch 11 and run GRPO once on Qwen3-0.6B + GSM8K. It says to use batch_size 1-2 with 4GB of memory, and GRPO uses more memory than SFT. If the laptop cannot run it, use Colab
 
 ### Stage 6: Follow 11-768
 
@@ -154,7 +154,7 @@ The original plan was a small DPO experiment. After checking, it now follows the
 - Assignment 2 (evaluation) has no matching hands-on work on the laptop. Just read the description. BFCL from Hello-Agents Ch 12 can serve as a substitute exercise, but it needs a separate environment with numpy ≤ 2.0
 - CS2680 as supplementary reading: the readings on its schedule, and the slides (if they can be downloaded)
 
-## 4. Time estimates
+## IV. Time estimates
 
 | Stage | Roughly |
 |---|---|
@@ -166,7 +166,7 @@ The original plan was a small DPO experiment. After checking, it now follows the
 
 These are estimates, not measurements. This lesson and Lesson 9 do not depend on each other.
 
-## 5. Not yet verified
+## V. Not yet verified
 
 - [ ] Actual VRAM and speed of LoRA on a 0.5B model on this laptop (needs a download of about 1GB)
 - [ ] Actually installing bitsandbytes on this machine and loading in 4-bit

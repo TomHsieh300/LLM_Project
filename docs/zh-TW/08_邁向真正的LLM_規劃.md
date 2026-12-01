@@ -57,7 +57,7 @@ A3 的演算法細節（原文）：advantage 是 `A_i = r_i − (1/G)·Σ r_k`�
 | `Qwen/Qwen3-0.6B` | 751,632,384 參數（名字寫 0.6B，實際約 0.75B）、apache-2.0；README 寫支援 tool calling；thinking 模式預設開啟 |
 | `HuggingFaceTB/SmolLM2-360M-Instruct` | 361,821,120 參數、apache-2.0；chat template **沒有** tools 分支 |
 | `google/gemma-3-270m` | gated，要先同意 Google 的授權，不採用 |
-| `microsoft/Aion-1.0-Instruct-2.3B`（2026-11-27 查） | 2,288,831,488 參數、MIT、bfloat16 權重約 4.6GB；自訂架構，載入要 `trust_remote_code=True`；context 32,768；支援八種語言含中文；chat template 支援 tool calling（`<|tool_call|>{"name": ..., "arguments": ...}<|/tool_call|>`）。model card **完全沒提** fine-tuning、LoRA 或 PEFT |
+| `microsoft/Aion-1.0-Instruct-2.3B`（2026-11-27 查） | 2,288,831,488 參數、MIT、bfloat16 權重約 4.6GB；自訂架構，載入要 `trust_remote_code=True`；context 32,768；支援八種語言含中文；chat template 支援 tool calling（`<\|tool_call\|>{"name": ..., "arguments": ...}<\|/tool_call\|>`）。model card **完全沒提** fine-tuning、LoRA 或 PEFT |
 | `microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU` | 同一模型的 INT4 量化版，約 1.3GB，用 `onnxruntime-genai` 跑（指定 `onnxruntime-webgpu==1.27.0`、`onnxruntime-genai==0.14.1`）；目標硬體寫 GPU via WebGPU，也可改用 CPU。只能 inference |
 | Google Colab 免費版 | 官方 FAQ："notebooks can run for at most 12 hours"；GPU 型號與額度**官方不公布**（"vary over time"） |
 | Kaggle | 官方頁面抓不到內容，GPU 型號與每週額度**未驗證** |

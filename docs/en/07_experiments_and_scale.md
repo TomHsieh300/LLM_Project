@@ -34,7 +34,7 @@ python quiz_add.py --ckpt out/s1.pt
 **What to look for**: plot "parameters" against "val loss" (use a log scale for parameters). See how the loss drops as the model gets bigger.
 
 <details>
-<summary>My measured results on this laptop (run it yourself first, then look)</summary>
+<summary>Results measured on the author's laptop (run it yourself first, then look)</summary>
 
 | Settings | Parameters | val loss | Accuracy | Training time |
 |---|---|---|---|---|
@@ -70,13 +70,13 @@ Find a plain text file (UTF-8) of 1MB or more and save it as `data/my.txt`. For 
 python train.py --data data/my.txt --out out/my.pt --steps 5000 --n_layer 6 --n_embd 192 --n_head 6
 ```
 
-> Your RTX 500 has 4GB of GPU memory. If you see `CUDA out of memory`, lower `--batch_size` or `--block_size`.
+> The laptop used for this course has an RTX 500 with 4GB of GPU memory. If your GPU is that small and you see `CUDA out of memory`, lower `--batch_size` or `--block_size`.
 
 ## 7.4 From mini GPT to ChatGPT / Claude: what is missing?
 
 ```
 ① pretraining  ──▶  ② instruction fine-tuning (SFT)  ──▶  ③ alignment (RLHF, etc.)  ──▶  chat assistant
-  this project      not here                           not here
+  this project      not here                              not here
 ```
 
 ### ① Pretraining (what this project does, at a vastly smaller scale)
@@ -114,10 +114,10 @@ Have the model produce several answers to the same question. Humans (or an AI) r
 
 Also, **FlashAttention** is not a change to the architecture. It is a way to implement attention ("an IO-aware exact attention algorithm"). The result is exactly the same, just faster and with less memory. The paper reports 3 times faster on GPT-2 (sequence length 1K).
 
-This table was checked item by item against the original papers and official docs (2026-11-27). The check changed two things:
+This table was checked item by item against the original papers and official docs (2026-11-27). The check led to two corrections:
 
-- GQA was first described as "saves memory". The GQA paper's abstract talks about speed ("comparable speed to MQA"), not memory. The Qwen2.5 report says it is "for efficient KV cache utilization".
-- Multi-GPU was first described as "thousands to tens of thousands of GPUs". The only sources found are Megatron-LM's 3072 GPUs and "thousands of GPUs". "Tens of thousands" had no source, so it was removed.
+- An earlier draft described GQA as "saves memory". The GQA paper's abstract talks about speed ("comparable speed to MQA"), not memory. The Qwen2.5 report says it is "for efficient KV cache utilization".
+- An earlier draft described multi-GPU training as using "thousands to tens of thousands of GPUs". The only sources found are Megatron-LM's 3072 GPUs and "thousands of GPUs". "Tens of thousands" had no source, so it was removed.
 
 **A concrete example**: `Qwen/Qwen2.5-0.5B-Instruct`, used in Lesson 8. Its `config.json` says:
 
@@ -151,7 +151,7 @@ Sources: [LLaMA](https://arxiv.org/abs/2302.13971), [Llama 2](https://arxiv.org/
 | Resource | Notes |
 |---|---|
 | Andrej Karpathy, *Neural Networks: Zero to Hero* (YouTube) | Starts from backpropagation and builds all the way to GPT. The main inspiration for this project |
-| 3Blue1Brown, *Neural Networks* series | The first 4 videos cover neural network basics (matches Lesson 0). After that, "Large Language Models explained briefly" goes well with Lesson 1. Chapter 5 (Transformers), 6 (Attention), and 7 (How might LLMs store facts) go well with Lessons 2 to 4 |
+| 3Blue1Brown, *Neural Networks* series | The first 4 videos cover neural network basics (matches Lesson 0). After that, "Large Language Models explained briefly" goes well with Lesson 1. Chapters 5 (Transformers), 6 (Attention), and 7 (How might LLMs store facts) go well with Lessons 2 to 4 |
 | *Attention Is All You Need* (2017) | The original Transformer paper |
 | *Language Models are Few-Shot Learners* (GPT-3, 2020) | Shows the abilities that come with scale |
 | *Scaling Laws for Neural Language Models* (2020) | scaling law |
@@ -174,4 +174,4 @@ If you can answer these questions without looking at the lessons, you really und
 
 Congratulations on finishing the course! 🎉
 
-[← Back to the index](00_index.md)
+[← Back to index](00_index.md)

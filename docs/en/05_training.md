@@ -33,7 +33,7 @@ This means:
 - After "hel" → predict "l"
 - ...
 
-A chunk of text of length T gives T practice problems at the same time (thanks to the causal mask from lesson 3).
+A chunk of text of length T gives T practice problems at the same time (thanks to the causal mask from Lesson 3).
 
 **Note: no human labeling is needed.** The text itself is the answer. This is called **self-supervised learning**, and it is why LLMs can use the whole internet as training data.
 
@@ -105,7 +105,7 @@ This project uses AdamW. It is also a common choice for training Transformers.
 | Trick | Code | Why |
 |---|---|---|
 | gradient clipping | `clip_grad_norm_(..., 1.0)` | Shrinks the gradient when it is too large, so one step does not jump too far and break the model |
-| learning rate schedule | `OneCycleLR` | Small warm-up steps at the start, big steps in the middle, small steps for fine-tuning at the end |
+| learning rate schedule | `OneCycleLR` | Small warm-up steps at the start, big steps in the middle, small steps for fine adjustment at the end |
 | Dropout | `GPTConfig.dropout` | Randomly turns off some neurons during training, so the model cannot depend on any one path |
 
 ## 5.4 Reading the training output
@@ -133,7 +133,7 @@ Then `quiz_add.py` tests the model on 200 addition problems it has **never seen*
 | Train keeps going down, **val starts going up** | **Overfitting**: memorizing the training data | More data, add dropout, stop earlier |
 | Loss becomes nan | Numbers blew up | Lower the learning rate |
 
-> 💡 On the addition data, the loss will not go down to 0: the first number on each line is random, so it cannot be predicted. What really matters is whether the answer after "=" is correct. That is what `quiz_add.py` checks.
+> 💡 On the addition data, the loss will not go down to 0: the two numbers before "=" are random, so they cannot be predicted. What really matters is whether the answer after "=" is correct. That is what `quiz_add.py` checks.
 
 ---
 
@@ -163,9 +163,9 @@ python quiz_add.py --ckpt out/add.pt
 
 2. Measured: with `--steps 500`, accuracy is **0/200**. At that point the loss has only dropped to 1.74. The model has learned the format (digits after the equals sign, then a newline), but it mostly ignores the question and answers every problem with a fixed number such as `1011` or `100`. With `--steps 4000`, accuracy is 87 to 88.5%. The gap between "knows the format" and "can add" is only about 0.5 in loss.
 3. The measured results do not fully match intuition:
-   - `--lr 1e-2` (10 times larger): it **does not diverge**. Final val loss is 1.269 and accuracy is 85.5%, about the same as the default. The reason is that `train.py` has three layers of protection: the learning rate warms up first and then decays (`OneCycleLR`), gradient clipping, and Adam adjusting the step size of each parameter automatically. `lesson0_gd.py` from lesson 0 has none of these protections, so `--lr 0.5` diverges right away.
+   - `--lr 1e-2` (10 times larger): it **does not diverge**. Final val loss is 1.269 and accuracy is 85.5%, about the same as the default. The reason is that `train.py` has three layers of protection: the learning rate warms up first and then decays (`OneCycleLR`), gradient clipping, and Adam adjusting the step size of each parameter automatically. `lesson0_gd.py` from Lesson 0 has none of these protections, so `--lr 0.5` diverges right away.
    - `--lr 1e-5` (100 times smaller): after 4000 steps, val loss is still 1.914 and accuracy is 0/200. The steps are too small to get anywhere.
-4. Yes. Measured on the laptop: val loss first drops from 4.59 to 3.08 (at step 250), then climbs all the way back up to **5.07** (at step 3000), worse than at the start. Meanwhile train loss drops to 0.059. The data has only about 7,000 characters (6,989), and the model has 835,072 parameters, enough to memorize the whole training set. This is overfitting, and it shows why **big models need big data**.
+4. Yes. Measured: val loss first drops from 4.59 to 3.08 (at step 250), then climbs all the way back up to **5.07** (at step 3000), worse than at the start. Meanwhile train loss drops to 0.059. The data has only about 7,000 characters (6,989), and the model has 835,072 parameters, enough to memorize the whole training set. This is overfitting, and it shows why **big models need big data**.
 
 </details>
 

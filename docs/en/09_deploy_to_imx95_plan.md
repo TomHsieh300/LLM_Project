@@ -1,6 +1,6 @@
 **English** | [繁體中文](../zh-TW/09_部署到iMX95_規劃.md)
 
-# Lesson 9 Plan: Deploy the Mini GPT to the FRDM i.MX95
+# Lesson 9 plan: deploy the mini GPT to the FRDM i.MX95
 
 > This is a **plan**, not a lesson. After you finish Lesson 7 (or Lesson 8; the two tracks can run in parallel) and the board is ready, turn each stage of this plan into a full lesson.
 > For tool versions and command details, go by the BSP version on the board at that time. This plan only sets the direction and the order.
@@ -42,7 +42,7 @@ What you learn:
 ### 1a. Run float32 with ONNX Runtime
 
 1. On the PC, export the forward of `model.py` with `torch.onnx.export` (set the T dimension of the input `idx` as a dynamic axis).
-2. Write a `generate_onnx.py`: do the autoregressive loop + greedy sampling yourself, calling ONNX Runtime at each step.
+2. Write a `generate_onnx.py`: do the autoregressive loop + greedy decoding yourself, calling ONNX Runtime at each step.
 3. Run 200 addition problems on the board, and record: accuracy (should match the PC, around 87%) and latency per token.
 
 The point of this step is to **get a correct baseline first**. Every later optimization is compared against it.

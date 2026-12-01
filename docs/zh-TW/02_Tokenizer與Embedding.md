@@ -122,7 +122,7 @@ print(emb(x))                    # 隨機初始化的向量
 
 1. `CharTokenizer.from_text(open("data/input.txt", encoding="utf-8").read()).vocab_size`。英文字母只有 26 個（加上標點約 60～100），中文常用字就有數千個，每個都是一個 token。
 2. `vocab_size × 128`。例如詞彙表 500 個字就是 64,000 個參數。
-3. 沒有差別。三個 token 一樣，只是順序不同，而 attention 本身對順序無感。這就是 positional encoding 必要的原因。
+3. 幾乎沒有差別。三個 token 一樣，只是順序不同，而 attention 本身對順序無感。（嚴格來說，causal mask 會透露一點順序資訊，因為每個位置看得到的前文數量不同，但這個訊號很弱。）這就是 positional encoding 必要的原因。
 
 </details>
 

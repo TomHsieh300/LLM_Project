@@ -1,6 +1,6 @@
 **English** | [繁體中文](../zh-TW/04_Transformer_Block.md)
 
-# Lesson 4: Building the Transformer: MLP, residual, LayerNorm
+# Lesson 4: Assembling the Transformer (MLP, residual, LayerNorm)
 
 ## Learning goals
 
@@ -95,7 +95,7 @@ for block in self.blocks:                              # lessons 3 and 4: N Tran
 logits = self.head(self.ln_f(x))  # (B, T, vocab_size)
 ```
 
-The first line adds token meaning and position (lesson 2).
+The first line adds token meaning and position (Lesson 2). The last line turns the result back into scores over the vocabulary.
 
 The final `self.head` turns the 128-dimensional vector at each position into `vocab_size` scores (logits).
 The token with the highest score is the one the model thinks is most likely to come next.
@@ -118,7 +118,7 @@ Take `n_embd=128, n_layer=4, vocab_size=V` as an example:
 
 Total ≈ 810K + 256V. The program prints the actual number during training, so you can check it.
 
-> When lesson 5 trains on the addition data, it prints 804,864. That differs from this table because that run used `--block_size 64` (so pos_emb is only 64 × 128 = 8,192), and V = 13. Plug these in: 793,088 + 8,192 + 256 + 256 × 13 = 804,864. It matches exactly.
+> When Lesson 5 trains on the addition data, it prints 804,864. That differs from this table because that run used `--block_size 64` (so pos_emb is only 64 × 128 = 8,192), and V = 13. Plug these in: 793,088 + 8,192 + 256 + 256 × 13 = 804,864. It matches exactly.
 
 > 💡 The parameter count of one Block is about `12 × n_embd²`. GPT-3 has n_embd=12288 and 96 layers: 12 × 12288² × 96 ≈ 174 billion, almost exactly its total of 175 billion parameters.
 

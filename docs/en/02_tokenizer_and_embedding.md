@@ -1,6 +1,6 @@
 **English** | [繁體中文](../zh-TW/02_Tokenizer與Embedding.md)
 
-# Lesson 2: How Text Becomes Numbers: Tokenizer and Embedding
+# Lesson 2: How text becomes numbers (tokenizer and embedding)
 
 ## Learning goals
 
@@ -122,7 +122,7 @@ print(emb(x))                    # randomly initialized vectors
 
 1. `CharTokenizer.from_text(open("data/input_en.txt", encoding="utf-8").read()).vocab_size` gives 99. English has only 26 letters (about 60 to 100 with punctuation), while Chinese has thousands of common characters, and each one is a token.
 2. `vocab_size × 128`. For example, a vocabulary of 500 characters gives 64,000 parameters.
-3. No difference. The tokens are the same, only the order differs, and attention by itself does not notice order. This is why positional encoding is necessary.
+3. Almost none. The tokens are the same, only the order differs, and attention by itself does not notice order. (Strictly, the causal mask leaks a little order information, because each position sees a different number of earlier tokens, but that is a weak signal.) This is why positional encoding is necessary.
 
 </details>
 

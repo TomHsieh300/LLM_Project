@@ -1,6 +1,6 @@
 **English** | [繁體中文](../zh-TW/00_第0課_神經網路基礎.md)
 
-# Lesson 0: Neural Network Basics: weight, bias, gradient descent
+# Lesson 0: Neural network basics (weight, bias, gradient descent)
 
 > This lesson matches episodes 1 to 4 of 3Blue1Brown's *Neural Networks*. We suggest you watch the videos first, then read this lesson to lock in the ideas.
 > Everything from Lesson 1 on is built on the three questions in this lesson: **What does a network look like? What is the loss? How are the parameters found?**
@@ -148,6 +148,8 @@ python lesson0_gd.py
 step   0 | w =  0.000 | b =  0.000 | loss = 33.0000
 step  40 | w =  2.028 | b =  0.921 | loss = 0.0021
 step  80 | w =  2.008 | b =  0.976 | loss = 0.0002
+step 120 | w =  2.002 | b =  0.993 | loss = 0.0000
+step 160 | w =  2.001 | b =  0.998 | loss = 0.0000
 step 200 | w =  2.000 | b =  0.999 | loss = 0.0000
 ```
 
