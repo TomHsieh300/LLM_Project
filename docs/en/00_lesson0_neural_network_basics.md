@@ -148,6 +148,8 @@ output scores: run 0.24, movie 2.14, sleep 1.26
 softmax:       run 10%, movie 64%, sleep 27%   → "watch a movie"
 ```
 
+![The two-layer network in situation 1: each line is labeled with its weight, and each circle shows that neuron's output](../images/lesson0_two_layer_case1_en.svg)
+
 **Situation 2: nice weather, have time, not tired (1, 1, 0)**
 
 ```
@@ -155,6 +157,10 @@ layer 1:       [want to run, want to stay] = [0.98, 0.27]
 output scores: run 3.39, movie −0.18, sleep −0.93
 softmax:       run 96%, movie 3%, sleep 1%     → "go for a run"
 ```
+
+![The two-layer network in situation 2: "tired" is 0, so its lines have no effect](../images/lesson0_two_layer_case2_en.svg)
+
+Compare the two figures. The weights and biases are exactly the same; only the input "tired" changed from 1 to 0. Its two lines (−4 and +3) no longer have any effect, layer 1 changes from [0.50, 0.88] to [0.98, 0.27], and the output layer's answer changes from "watch a movie" to "go for a run".
 
 (The percentages are rounded, so they may not add up to exactly 100%.)
 
