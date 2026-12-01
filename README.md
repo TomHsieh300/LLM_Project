@@ -73,6 +73,8 @@ If your own GPU is small or you have none, the same commands run in a Colab note
 
 On a Colab Tesla T4 (2026-12-01), the 4000 training steps took 72 seconds and the model scored 167/200 = 83.5% on unseen problems.
 
+For longer runs, open [`notebooks/lesson8_colab.ipynb`](https://colab.research.google.com/github/TomHsieh300/LLM_Project/blob/main/notebooks/lesson8_colab.ipynb) in Colab. It keeps checkpoints in Google Drive and uses `train.py --save_every 500 --resume`, so training continues from the last saved step after a disconnect.
+
 ---
 
 ## How an LLM works (short version)

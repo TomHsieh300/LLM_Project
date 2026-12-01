@@ -73,6 +73,8 @@ python generate.py --ckpt out/text.pt --prompt "注意力" --tokens 200
 
 在 Colab 的 Tesla T4 上實測（2026-12-01）：訓練 4000 步花 72 秒，沒看過的題目正確率 167/200 = 83.5%。
 
+要跑比較久的訓練，在 Colab 打開 [`notebooks/lesson8_colab.ipynb`](https://colab.research.google.com/github/TomHsieh300/LLM_Project/blob/main/notebooks/lesson8_colab.ipynb)。它把 checkpoint 存在 Google Drive，並用 `train.py --save_every 500 --resume`，斷線後會從最後存檔的那一步接著訓練。
+
 ---
 
 ## LLM 的原理（精簡版）

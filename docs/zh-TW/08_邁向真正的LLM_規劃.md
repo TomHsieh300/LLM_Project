@@ -172,7 +172,12 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 ### 在 Colab 上做第 8 課要注意的事
 
 - **檔案會消失**：執行階段結束後，Colab 會刪掉上傳和產生的檔案。checkpoint 要存到 Google Drive（在 notebook 裡掛載 Drive）
-- **`train.py` 只在最後存一次檔**：訓練中途斷線就全部重來。跑長時間訓練前，要先加上定期存 checkpoint、能從中斷處接著訓練的功能
+- **中途存檔與接續訓練（已完成）**：`train.py` 加了 `--save_every N` 和 `--resume`，checkpoint 也存 optimizer、scheduler、步數和亂數狀態。實測（2026-12-01）：
+  - 筆電：600 步的訓練在第 400 步後被強制結束，接著跑完的 loss 和沒中斷的那次完全一樣
+  - Colab T4、checkpoint 存在 Drive：4000 步的訓練在第 2500 步後中斷，重跑同一格後印出 `Resumed ... at step 2500`，第 2750～4000 步的 loss（最後 1.264 / 1.264）和沒中斷的那次完全一樣
+  - 刪除執行階段再重新連線後，Drive 上的 checkpoint 還在，`--resume` 讀得到
+  - 副作用：checkpoint 從 3.3 MB 變成約 9.8 MB（多了 optimizer 的狀態）
+- **現成的 notebook**：[`notebooks/lesson8_colab.ipynb`](https://colab.research.google.com/github/TomHsieh300/LLM_Project/blob/main/notebooks/lesson8_colab.ipynb)，依序做：確認 GPU、掛載 Drive、clone 或 pull repo、移除 `torchao`、示範可以接續的訓練。每開一個新的執行階段，Colab 都會再要一次 Drive 授權；授權太久那一格會 `mount failed`，重跑即可
 - **時間上限**：Pro 方案的上限，官方 FAQ 沒有寫清楚（見上面的工具表）。第 8 課單次訓練的估計都在幾十分鐘到幾小時
 - **花費**：GPU 執行階段連線期間會扣 compute unit；用完要中斷執行階段
 - **repo 要是 public**，Colab 才能直接 `git clone`；private repo 要登入

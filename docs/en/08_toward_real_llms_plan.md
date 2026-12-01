@@ -172,7 +172,12 @@ In short, at your own expense: A1 costs model API usage plus a little Modal; A2 
 ### Things to watch when doing Lesson 8 on Colab
 
 - **Files disappear**: when the runtime ends, Colab deletes uploaded and generated files. Save checkpoints to Google Drive (mount Drive in the notebook)
-- **`train.py` saves only once, at the end**: if the session drops midway, the whole run is lost. Before long training runs, add periodic checkpoints and the ability to resume
+- **Periodic checkpoints and resume (done)**: `train.py` now has `--save_every N` and `--resume`, and checkpoints also hold the optimizer, scheduler, step and random state. Measured (2026-12-01):
+  - Laptop: a 600-step run killed after step 400 and then resumed ends with exactly the same losses as an uninterrupted run
+  - Colab T4 with checkpoints on Drive: a 4000-step run interrupted after step 2500, then re-run in the same cell, prints `Resumed ... at step 2500`, and its losses for steps 2750 to 4000 (ending at 1.264 / 1.264) match the uninterrupted run exactly
+  - After deleting the runtime and reconnecting, the checkpoint on Drive is still there and `--resume` finds it
+  - Side effect: checkpoints grow from 3.3 MB to about 9.8 MB (they now include the optimizer state)
+- **Ready-made notebook**: [`notebooks/lesson8_colab.ipynb`](https://colab.research.google.com/github/TomHsieh300/LLM_Project/blob/main/notebooks/lesson8_colab.ipynb) checks the GPU, mounts Drive, clones or pulls the repo, removes `torchao`, and shows a resumable training run. Colab asks for Drive access again for every new runtime; if approving takes too long, the cell fails with `mount failed`, so just run it again
 - **Time limit**: the official FAQ does not state the limit for the Pro plan (see the tools table above). The estimates for single training runs in Lesson 8 range from tens of minutes to a few hours
 - **Cost**: a GPU runtime uses compute units while it is connected; disconnect it when you are done
 - **The repo must be public** for Colab to `git clone` it directly; a private repo needs a login
