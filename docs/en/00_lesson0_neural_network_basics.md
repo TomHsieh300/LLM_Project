@@ -27,6 +27,42 @@ output = σ( w₁a₁ + w₂a₂ + ... + wₙaₙ + b )
 - **bias (b)**: how strong the signal must be to count (a threshold)
 - **σ (activation function)**: a nonlinear function. The video uses sigmoid. Modern networks mostly use ReLU or GELU
 
+### Working through one example: should I go for a run today?
+
+Think of the neuron as a small machine that makes a decision. It looks at three inputs, where 1 means "yes" and 0 means "no":
+
+| Input | Meaning | Weight |
+|---|---|---|
+| a₁ | Is the weather nice? | w₁ = +2 |
+| a₂ | Do I have time? | w₂ = +3 |
+| a₃ | Am I tired? | w₃ = −4 |
+
+- **Weight**: how much this input makes you want to go, or not want to go. A positive weight pushes you to go; a negative one pulls you back. The larger the absolute value, the bigger the effect.
+- **Bias (b = −1)**: how much you want to go before looking at any input. A negative bias means you are a bit lazy to begin with and need enough reasons to head out.
+
+**Step 1: take the weighted sum and add the bias to get a score.** The score can be any number.
+
+**Step 2: σ turns the score into a "brightness" (the activation) between 0 and 1.** Sigmoid's shape: a large positive number → close to 1, 0 → 0.5, a large negative number → close to 0.
+
+| Situation | (a₁, a₂, a₃) | Score | σ(score) | Meaning |
+|---|---|---|---|---|
+| Nice weather, have time, not tired | (1, 1, 0) | 2 + 3 + 0 − 1 = 4 | 0.98 | Almost certainly go |
+| Nice weather, have time, tired | (1, 1, 1) | 2 + 3 − 4 − 1 = 0 | 0.50 | Undecided |
+| Nice weather, no time, tired | (1, 0, 1) | 2 + 0 − 4 − 1 = −3 | 0.05 | Almost certainly stay home |
+
+**Why the bias is a threshold:** change b from −1 to −5 (a very lazy person). The first situation's score becomes 2 + 3 − 5 = 0, so σ = 0.5. Everything is in favor, and they are still only undecided. The more negative the bias, the more evidence the neuron needs before it lights up.
+
+**Back to the handwritten digits in the video:**
+- The inputs a₁…a₇₈₄ are the brightness (0 to 1) of each pixel in a 28×28 image.
+- Put positive weights where a short stroke would be and negative weights around it, and the neuron becomes a detector for "is there a stroke here?"
+- The bias decides how high the score must be to count as a real stroke rather than noise.
+
+In one sentence: **the weights decide what to look at, the bias decides how strict to be, and σ turns the result into a brightness between 0 and 1.** Nobody sets these weights and biases by hand. The computer finds them during training (section 0.3).
+
+(ReLU is even simpler: a negative score becomes 0, and a positive score passes through unchanged. The idea is the same: it decides whether the neuron lights up, and how much.)
+
+### From one neuron to a whole network
+
 A layer has many neurons, and the whole layer can be written as one matrix operation: `σ(W·a + b)`. In PyTorch this is `nn.Linear` plus an activation.
 Stack many layers and you get a neural network.
 
