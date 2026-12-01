@@ -59,7 +59,8 @@ A3 的演算法細節（原文）：advantage 是 `A_i = r_i − (1/G)·Σ r_k`�
 | `google/gemma-3-270m` | gated，要先同意 Google 的授權，不採用 |
 | `microsoft/Aion-1.0-Instruct-2.3B`（2026-11-27 查） | 2,288,831,488 參數、MIT、bfloat16 權重約 4.6GB；自訂架構，載入要 `trust_remote_code=True`；context 32,768；支援八種語言含中文；chat template 支援 tool calling（`<\|tool_call\|>{"name": ..., "arguments": ...}<\|/tool_call\|>`）。model card **完全沒提** fine-tuning、LoRA 或 PEFT |
 | `microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU` | 同一模型的 INT4 量化版，約 1.3GB，用 `onnxruntime-genai` 跑（指定 `onnxruntime-webgpu==1.27.0`、`onnxruntime-genai==0.14.1`）；目標硬體寫 GPU via WebGPU，也可改用 CPU。只能 inference |
-| Google Colab 免費版 | 官方 FAQ："notebooks can run for at most 12 hours"；GPU 型號與額度**官方不公布**（"vary over time"） |
+| Google Colab（官方 FAQ） | 免費版："notebooks can run for at most 12 hours"；Pro+："continuous code execution for up to 24 hours if you have sufficient compute units"；"Colab resources are not guaranteed and not unlimited"；GPU 型號**官方不公布**（"vary over time"） |
+| Google Colab Pro（2026-12-01 實測） | 執行階段可選 CPU、T4、L4、A100、G4 GPU 和兩種 TPU，H100 是灰色不能選。T4 執行階段：`nvidia-smi` 顯示 Tesla T4、**15,360 MiB**；Python 3.13.16、torch 2.14.1+cu130，已內建，不用另外安裝。上傳檔案時 Colab 警告執行階段結束後檔案會被刪除 |
 | Kaggle | 官方頁面抓不到內容，GPU 型號與每週額度**未驗證** |
 
 ### 4. Hello-Agents（讀了 Ch 4、7、11、12 的英文原文與 Extra07）
@@ -86,22 +87,43 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 
 依這個速度，14.6M 模型跑 5000 步約 33 分鐘；30.5M 模型要用 batch 16，5000 步約 32 分鐘。
 
-## 二、這台筆電的能力邊界
+### 6. Colab 實測（2026-12-01，Colab Pro、T4 執行階段）
 
-| 做法 | 狀態 | 依據 |
-|---|---|---|
-| 從零訓練 15M～30M 參數的 GPT | ✅ **已實測** | 上表 |
-| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | Hello-Agents Ch 11 寫 4GB 記憶體用 batch_size 1-2（針對 Qwen3-0.6B）。模型權重 fp16 約 1GB（494M × 2 bytes，算出來的）。實際能不能跑要下載模型試過才知道 |
-| 4-bit 量化（QLoRA） | ⚠️ **尚未實測** | bitsandbytes 官方支援這個環境，但沒在這台機器上裝過 |
-| LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌（fp16）/ ⚠️ 4-bit **尚未驗證** | 權重 4.6GB 已超過 4GB VRAM。4-bit 載入理論上放得下，但它是自訂架構，`peft` 和 `bitsandbytes` 能不能套用，model card 沒寫 |
-| 完整 fine-tune 0.5B | ❌ | fp32 下每個參數要 weight + gradient + Adam 兩個動差 = 16 bytes，494M × 16 ≈ 7.9GB，超過 4GB |
-| 11-768 A3 的訓練 | ❌ | 需要 2～4 張 H100 |
+把專案上傳到 Colab，照 README 實驗一的指令跑加法模型（804,864 參數、`--steps 4000 --block_size 64`）：
+
+| 項目 | 結果 |
+|---|---|
+| 訓練 4000 步 | 72 秒（含載入與存檔，整段指令 1 分 30 秒） |
+| 最後的 val loss | 1.264 |
+| 沒看過的題目正確率 | 167/200 = 83.5% |
+
+程式不用改就能跑。正確率比筆電上的 87%～88.5% 低一些，可能是隨機性，只跑了一次，沒有查證。
+
+## 二、筆電和 Colab 的能力邊界
+
+| 做法 | 筆電（4GB） | Colab T4（15,360 MiB） | 依據 |
+|---|---|---|---|
+| 從零訓練 15M～30M 參數的 GPT | ✅ **已實測** | ✅ 應該可以，**尚未實測** | 筆電見上表；T4 的 VRAM 是筆電的 3.75 倍 |
+| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | ⚠️ **尚未實測**，但空間寬裕很多 | Hello-Agents Ch 11 寫 4GB 記憶體用 batch_size 1-2（針對 Qwen3-0.6B）。模型權重 fp16 約 1GB（494M × 2 bytes，算出來的）。實際能不能跑要下載模型試過才知道 |
+| 4-bit 量化（QLoRA） | ⚠️ **尚未實測** | ⚠️ **尚未實測** | bitsandbytes 官方支援筆電的環境，但沒在這台機器上裝過 |
+| LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌（fp16）/ ⚠️ 4-bit **尚未驗證** | ⚠️ fp16 權重 4.6GB 放得進 15GB，**尚未實測** | 自訂架構，`peft` 和 `bitsandbytes` 能不能套用，model card 沒寫 |
+| 完整 fine-tune 0.5B | ❌ | ⚠️ 算出來約 7.9GB，放得進 15GB，**尚未實測** | fp32 下每個參數要 weight + gradient + Adam 兩個動差 = 16 bytes，494M × 16 ≈ 7.9GB；還沒算 activation |
+| 11-768 A1、A2 | ❌ | ❌ | 要自費的模型 API 和 Modal（A1），以及部署在 Modal 上的 30B 模型（A2）。跟本機 GPU 無關 |
+| 11-768 A3 的訓練 | ❌ | ❌ | 需要 2～4 張 H100；Colab 一次只有一張 GPU，而且 H100 不能選 |
+
+### 在 Colab 上做第 8 課要注意的事
+
+- **檔案會消失**：執行階段結束後，Colab 會刪掉上傳和產生的檔案。checkpoint 要存到 Google Drive（在 notebook 裡掛載 Drive）
+- **`train.py` 只在最後存一次檔**：訓練中途斷線就全部重來。跑長時間訓練前，要先加上定期存 checkpoint、能從中斷處接著訓練的功能
+- **時間上限**：Pro 方案的上限，官方 FAQ 沒有寫清楚（見上面的工具表）。第 8 課單次訓練的估計都在幾十分鐘到幾小時
+- **花費**：GPU 執行階段連線期間會扣 compute unit；用完要中斷執行階段
+- **repo 要是 public**，Colab 才能直接 `git clone`；private repo 要登入
 
 ## 三、階段規劃
 
 ### 階段 1：放大自己的 GPT（選做，約半天）
 
-用 14.6M 的設定（6 層、n_embd 384、block_size 256、batch 32），訓練資料換成幾十 MB 的文字。依實測約 33 分鐘跑 5000 步。
+用 14.6M 的設定（6 層、n_embd 384、block_size 256、batch 32），訓練資料換成幾十 MB 的文字。依實測約 33 分鐘跑 5000 步。想要更大的模型就上 Colab。
 
 - 學什麼：VRAM 不夠時的取捨。實測已經看到 batch 32 的 30M 模型會溢出、慢 7 倍，改 batch 16 就正常
 - `tokenizer.py` 是字元級，中文資料的 vocab 會到數千，embedding 表會變大
@@ -119,8 +141,8 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 
 - **模型**：`Qwen/Qwen2.5-0.5B-Instruct`（494M、apache-2.0、chat template 有 tools 分支，階段 4 可以直接接著用）。備案是 `Qwen/Qwen3-0.6B`，和 Hello-Agents Ch 11 同一個模型，但它實際有 752M 參數，而且 thinking 預設開啟
 - **工具**：`transformers` 5.24.0 + `peft` 0.22.0，都支援 Python 3.14
-- **不選 Aion-1.0-Instruct-2.3B 當 base model**：Aion 是模型、LoRA 是方法，兩者不是替代關係；拿它當 LoRA 的 base model的話，4.6GB 的權重放不進 4GB VRAM，而且自訂架構會讓除錯變難。這個階段要學的是 LoRA 流程，模型越小越標準越好
-- **第一步先做可行性測試**：載入模型、batch_size 1 跑幾步 LoRA，記錄峰值 VRAM。這一步決定後面在筆電做還是上 Colab
+- **不選 Aion-1.0-Instruct-2.3B 當 base model**：Aion 是模型、LoRA 是方法，兩者不是替代關係；拿它當 LoRA 的 base model 的話，4.6GB 的權重放不進 4GB VRAM，而且自訂架構會讓除錯變難。這個階段要學的是 LoRA 流程，模型越小越標準越好
+- **第一步先做可行性測試**：載入模型、batch_size 1 跑幾步 LoRA，記錄峰值 VRAM。這一步決定後面在筆電做還是上 Colab。在 Colab T4 上做時，順便確認 T4 能不能用 bf16；如果不行就改用 fp16（「T4 不支援 bf16」的說法**尚未查證**）
 - 之後：準備 SFT 資料、用 chat template 格式化、訓練、比較前後、merge LoRA
 - 參考：Hello-Agents Ch 11 的 11.3.2、11.3.3（LoRA 設定：rank 8 或 16、target modules `q_proj`、`k_proj`、`v_proj`、`o_proj`、learning rate 5e-5）
 
@@ -173,6 +195,8 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - [ ] `trl` 的 PyPI 版本與 Python 3.14 相容性
 - [ ] Aion ONNX-WebGPU 版在這台筆電上能不能跑、速度如何；`onnxruntime-genai` 0.14.1 是否支援 Python 3.14
 - [ ] Aion 的 safetensors 版能不能用 4-bit + `peft` 做 LoRA
+- [ ] 0.5B 模型的 LoRA 在 Colab T4 上的 VRAM 與速度；T4 是否支援 bf16
+- [ ] Colab Pro 的單次執行階段時間上限、T4 每小時扣多少 compute unit
 - [ ] Kaggle 免費 GPU 的型號與額度
 - [ ] CS2680 的投影片 PDF 是否公開可讀
 - [ ] 11-768 的錄影連結實際能不能播（只確認課表上有連結）
