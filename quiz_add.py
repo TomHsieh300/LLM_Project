@@ -1,7 +1,7 @@
 """
-考試：拿「訓練時沒看過」的加法題考模型，算正確率。
+Quiz: test the model on addition problems it never saw during training, and report accuracy.
 
-用法：python quiz_add.py --ckpt out/add.pt
+Usage: python quiz_add.py --ckpt out/add.pt
 """
 
 import argparse
@@ -30,15 +30,15 @@ correct = tested = 0
 while tested < args.n:
     a, b = random.randint(0, 999), random.randint(0, 999)
     if f"{a}+{b}={a + b}" in seen:
-        continue  # 只考沒看過的題目
+        continue  # only test problems the model has never seen
     prompt = f"\n{a}+{b}="
     idx = torch.tensor([tok.encode(prompt)], device=device)
-    out = tok.decode(model.generate(idx, 5, temperature=1.0, top_k=1)[0].tolist())  # top_k=1：永遠選最可能的字
+    out = tok.decode(model.generate(idx, 5, temperature=1.0, top_k=1)[0].tolist())  # top_k=1: always pick the most likely character
     answer = out[len(prompt):].split("\n")[0]
     ok = answer == str(a + b)
     correct += ok
     tested += 1
     if tested <= 10:
-        print(f"{a}+{b}= {answer:>5}  {'✓' if ok else '✗ (正解 ' + str(a + b) + ')'}")
+        print(f"{a}+{b}= {answer:>5}  {'✓' if ok else '✗ (correct: ' + str(a + b) + ')'}")
 
-print(f"\n沒看過的題目正確率：{correct}/{tested} = {correct / tested:.1%}")
+print(f"\nAccuracy on unseen problems: {correct}/{tested} = {correct / tested:.1%}")

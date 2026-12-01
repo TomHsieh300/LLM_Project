@@ -1,3 +1,5 @@
+[English](../en/02_tokenizer_and_embedding.md) | **繁體中文**
+
 # 第 2 課：文字怎麼變成數字——Tokenizer 與 Embedding
 
 ## 學習目標
@@ -24,8 +26,8 @@
 
 ```python
 chars = sorted(set(text))                    # 訓練文字裡所有出現過的字元
-stoi = {c: i for i, c in enumerate(chars)}   # 字元 → 編號
-itos = {i: c for i, c in enumerate(chars)}   # 編號 → 字元
+stoi = {c: i for i, c in enumerate(chars)}   # character -> id
+itos = {i: c for i, c in enumerate(chars)}   # id -> character
 ```
 
 例如訓練資料是 `"hello"`：

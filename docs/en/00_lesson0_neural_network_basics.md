@@ -1,0 +1,183 @@
+**English** | [繁體中文](../zh-TW/00_第0課_神經網路基礎.md)
+
+# Lesson 0: Neural Network Basics: weight, bias, gradient descent
+
+> This lesson matches episodes 1 to 4 of 3Blue1Brown's *Neural Networks*. We suggest you watch the videos first, then read this lesson to lock in the ideas.
+> Everything from Lesson 1 on is built on the three questions in this lesson: **What does a network look like? What is the loss? How are the parameters found?**
+
+## Learning goals
+
+- Know that a neural network is just "a function made of many weights and biases"
+- Understand what the loss means
+- Understand gradient descent: using the slope to find good parameters one step at a time
+- Know that backpropagation is how the slopes are computed, and why it matters
+- Run a training loop with only two parameters yourself
+
+---
+
+## 0.1 What is a neural network (episode 1)
+
+A neuron does something simple. It takes a weighted sum of its inputs, adds a bias, and passes the result through a nonlinear function:
+
+```
+output = σ( w₁a₁ + w₂a₂ + ... + wₙaₙ + b )
+```
+
+- **weight (w)**: how much each input counts
+- **bias (b)**: how strong the signal must be to count (a threshold)
+- **σ (activation function)**: a nonlinear function. The video uses sigmoid. Modern networks mostly use ReLU or GELU
+
+A layer has many neurons, and the whole layer can be written as one matrix operation: `σ(W·a + b)`. In PyTorch this is `nn.Linear` plus an activation.
+Stack many layers and you get a neural network.
+
+> Why do we need σ at all? Without it, every layer is just a matrix multiplication. Even 100 stacked layers can be merged into one matrix, so the depth is wasted. σ stops the layers from merging, and that lets the network represent complex functions.
+
+**Key point:** the whole network is one function. Input goes in, output comes out, and the "shape" of the function is set by all the weights and biases.
+The handwritten digit network in the video has 13,002 parameters. The GPT in this project has about 800,000. GPT-3 has 175 billion. The idea is exactly the same. Only the count differs.
+
+## 0.2 Loss: how wrong are we (first half of episode 2)
+
+The parameters start out random, so the network's output is of course garbage. We need one number that measures "how much garbage". That number is the **loss**.
+
+The video's approach: subtract the correct answer from the network's output, square it, and add everything up. The closer the output is to the correct answer, the smaller the loss.
+
+So the loss is a function: **its input is all the parameters, its output is one number**. The goal of training fits in one sentence:
+
+> Find the set of parameters that makes the loss as small as possible.
+
+Nobody "solves" this equation. You cannot solve for 13,002 unknowns. We use the clumsy method below, but it works.
+
+## 0.3 Gradient descent: walking downhill (second half of episode 2)
+
+### The one-parameter case
+
+Suppose there is only one weight `w`. Plot the loss as a curve, with w on the horizontal axis and loss on the vertical axis. You stand at some point on the curve and want to walk to the bottom of the valley.
+
+**The gradient is the slope under your feet.**
+
+```
+slope > 0 → the curve goes up to the right   → walk left  (decrease w), loss gets smaller
+slope < 0 → the curve goes down to the right → walk right (increase w), loss gets smaller
+```
+
+So the rule is always: **take a small step in the opposite direction of the slope**.
+
+```
+w_new = w_old − learning_rate × slope
+```
+
+The `learning_rate` sets how big each step is.
+
+### An example you can compute
+
+The model is `prediction = w × x`. The data is x = 2 with correct answer y = 6 (so w should be 3). The loss is the squared error:
+
+```
+loss  = (2w − 6)²
+slope = d(loss)/dw = 2·(2w − 6)·2 = 8w − 24
+```
+
+Start from w = 0 with learning rate = 0.05:
+
+| Step | w | slope = 8w − 24 | update: w − 0.05 × slope |
+|---|---|---|---|
+| 0 | 0 | −24 | 0 + 1.2 = 1.2 |
+| 1 | 1.2 | −14.4 | 1.2 + 0.72 = 1.92 |
+| 2 | 1.92 | −8.64 | 2.35 |
+| 3 | 2.35 | −5.18 | 2.61 |
+| … | … | … | slowly approaches 3 |
+
+Nobody "solved for" w = 3. Each step we just look at the slope and walk down a little. Repeat a few dozen times and we get there.
+
+### The many-parameter case
+
+With 13,002 parameters, the loss is not a curve. It is a 13,002-dimensional landscape that you cannot draw. But the method is **exactly the same**:
+
+1. Compute one slope for **each** parameter: "if we hold every other parameter still and move only this one, how does the loss change?" This is the partial derivative ∂loss/∂w.
+2. Line up all the slopes in a row. That is the **gradient**. The long vector in the video is this.
+3. Each parameter follows the same rule on its own: `w_new = w_old − learning_rate × its own slope`.
+
+**The bias gets no special treatment.** It is just another parameter. Its slope is computed and it is updated the same way.
+
+When the video says "the negative gradient tells you which way to nudge each parameter, and by how much", this is what it means: the sign of the slope sets the direction, and its size sets the step.
+
+## 0.4 Backpropagation: how the slopes are computed (episodes 3 and 4)
+
+For the one-parameter example you can work out the derivative by hand. But with 13,002 parameters across several stacked layers, doing it by hand is impossible.
+
+**Backpropagation** is a systematic way to compute all the slopes:
+
+- The loss is computed from the last layer's output. The last layer's output is computed from the layer before it, and so on back to the start.
+- Using the **chain rule** from calculus, we work backward from the loss one layer at a time. Each layer's slopes can be computed from the results of the layer after it.
+- That is why it is called "back" propagation: forward goes from the input to the loss, and backward goes from the loss back to every parameter.
+
+Its strength is efficiency. No matter how many tens of thousands of parameters there are, computing **all** the slopes costs only a few times one forward pass. If instead you "nudge each parameter a little and see how much the loss changes", 800,000 parameters would need 800,000 forward passes.
+
+Episode 4 covers the math details of episode 3. Getting the rough idea is enough. **You don't need to be able to derive it yourself.** In PyTorch this whole step is one line:
+
+```python
+loss.backward()   # computes .grad for every parameter
+```
+
+You write the forward pass, and PyTorch computes the backward pass for you.
+
+## 0.5 The whole training loop
+
+Put it all together. Training any neural network is these four steps, repeated thousands of times:
+
+```
+① forward: use the current parameters to compute the prediction, then the loss
+② backward: compute the slope (gradient) of every parameter
+③ update: move every parameter a small step against its slope
+④ clear the slopes, go back to ①
+```
+
+This is the whole skeleton of `train.py`. Lesson 5 comes back to it.
+
+---
+
+## Hands-on
+
+This example has only one weight and one bias, and the data comes from `y = 2x + 1`. Watch how w and b are found:
+
+```bash
+python lesson0_gd.py
+```
+
+```
+step   0 | w =  0.000 | b =  0.000 | loss = 33.0000
+step  40 | w =  2.028 | b =  0.921 | loss = 0.0021
+step  80 | w =  2.008 | b =  0.976 | loss = 0.0002
+step 200 | w =  2.000 | b =  0.999 | loss = 0.0000
+```
+
+Open `lesson0_gd.py`. The loop is the four steps from section 0.5. `loss.backward()` computes `w.grad` and `b.grad`, then `w -= lr * w.grad` steps the opposite way.
+
+Now try two other learning rates:
+
+```bash
+python lesson0_gd.py --lr 0.5
+```
+
+```bash
+python lesson0_gd.py --lr 0.001
+```
+
+### Exercises
+
+1. What happens with `--lr 0.5`? Why?
+2. With `--lr 0.001`, where do w and b stop after 200 steps? How can you get it to reach the answer?
+3. Compute by hand with the formula from section 0.3: model `prediction = w × x`, x = 2, y = 6, start from w = 5, learning rate = 0.05. What is w after two steps?
+4. Change the data in `lesson0_gd.py` to `y = -3 * x + 2` and change nothing else. Can it find the answer?
+
+<details>
+<summary>Answers</summary>
+
+1. The loss becomes inf and then nan. Each step is too big, so it jumps to the other side of the valley, higher than where it started. The next step is even bigger, and it bounces back and forth until the numbers blow up. This is the "loss becomes nan → lower the learning rate" tip from Lesson 5.
+2. About w = 1.94, b = 0.72, with a loss of still 0.17. The steps are too small to get there in 200 steps. Increase `--steps` (for example to 5000) or increase lr. Either works.
+3. slope = 8w − 24. At w = 5: slope is 16, w → 5 − 0.8 = 4.2. At w = 4.2: slope is 9.6, w → 4.2 − 0.48 = 3.72. It is moving toward 3.
+4. Yes. w moves toward −3 and b toward 2. Gradient descent does not know or care what the answer is. It only looks at the slope.
+
+</details>
+
+**Next lesson** → [Lesson 1: What is a language model](01_what_is_a_language_model.md)

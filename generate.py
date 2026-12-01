@@ -1,8 +1,8 @@
 """
-用訓練好的模型生成文字。
+Generate text with a trained model.
 
-用法：
-    python generate.py --prompt "從前從前"
+Usage:
+    python generate.py --prompt "Once upon a time"
     python generate.py --prompt "ROMEO:" --tokens 500 --temperature 1.2
 """
 

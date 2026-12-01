@@ -1,23 +1,25 @@
-# 迷你 GPT：從零開始理解大型語言模型
+**English** | [繁體中文](README.zh-TW.md)
 
-這個專案用大約 300 行 Python（PyTorch），實作了一個跟 GPT / Claude **架構相同**、只是**小了二十萬倍以上**的語言模型，可以在你的筆電（RTX 500 4GB）上幾分鐘訓練完。
+# Mini GPT: understanding large language models from scratch
 
-> 📚 **完整教材在 [`docs/`](docs/00_目錄.md)**：第 0～7 課，從神經網路基礎、「預測下一個字」講到 attention（注意力）、訓練、生成和 scaling law（規模定律），每課附動手做與練習題。
+This project implements a language model in about 300 lines of Python (PyTorch). It has **the same architecture** as GPT and Claude, just **more than 200,000 times smaller**, and it trains in a few minutes on a laptop GPU (RTX 500, 4 GB).
 
-## 檔案
+> 📚 **The full course is in [`docs/en/`](docs/en/00_index.md)** ([繁體中文版](docs/zh-TW/00_目錄.md)): lessons 0 to 7 go from neural network basics and "predict the next token" to attention, training, generation and scaling laws. Every lesson has hands-on steps and exercises.
 
-| 檔案 | 內容 |
+## Files
+
+| File | What it does |
 |---|---|
-| `model.py` | **重點**。Transformer 本體：attention、MLP、Block、生成迴圈，每行都有中文註解 |
-| `tokenizer.py` | 字元級 tokenizer：文字 ↔ 數字 |
-| `train.py` | 訓練迴圈：預測下一個字 → 算 loss → backpropagation（反向傳播） → 更新 weight（權重） |
-| `generate.py` | 載入模型，給開頭讓它接著寫 |
-| `lesson0_gd.py` | 第 0 課：兩個參數的 gradient descent，看 weight 和 bias 怎麼被找出來 |
-| `make_data.py` / `quiz_add.py` | 加法實驗：測試模型是「學會規則」還是「死背」 |
+| `model.py` | **The main one.** The Transformer itself: attention, MLP, Block and the generation loop, with comments on every part |
+| `tokenizer.py` | Character-level tokenizer: text ↔ numbers |
+| `train.py` | Training loop: predict the next token → compute the loss → backpropagation → update the weights |
+| `generate.py` | Load a model, give it a prompt, and let it continue |
+| `lesson0_gd.py` | Lesson 0: gradient descent with two parameters, to see how a weight and a bias are found |
+| `make_data.py` / `quiz_add.py` | Addition experiment: does the model learn the rule or memorize the answers? |
 
-## 快速開始
+## Quick start
 
-第一次使用先建立環境並安裝 PyTorch（要用 GPU 的話，安裝方式見 `requirements.txt` 裡的說明）：
+The first time, create an environment and install PyTorch (for GPU training, see the notes in `requirements.txt`):
 
 ```bash
 python -m venv .venv
@@ -25,13 +27,15 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-之後每次只要啟動環境：
+After that, just activate the environment:
 
 ```bash
 .venv\Scripts\activate
 ```
 
-**實驗一：學加法**（最能看出「學習」這件事）
+On macOS or Linux, use `source .venv/bin/activate` instead.
+
+**Experiment 1: learning addition** (the clearest way to see "learning" happen)
 
 ```bash
 python make_data.py
@@ -45,82 +49,96 @@ python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 6
 python quiz_add.py --ckpt out/add.pt
 ```
 
-**實驗二：學寫文章**（任何 UTF-8 純文字檔都可以，越多越好，至少 1MB 效果才明顯）
+**Experiment 2: learning to write** (any UTF-8 plain-text file works; more is better, and you need at least 1 MB for a clear effect)
 
 ```bash
-python train.py --data data/input.txt --out out/text.pt
+python train.py --data data/input_en.txt --out out/text.pt
 ```
 
 ```bash
-python generate.py --ckpt out/text.pt --prompt "注意力" --tokens 200
+python generate.py --ckpt out/text.pt --prompt "attention" --tokens 200
 ```
+
+### Running on Google Colab
+
+If your own GPU is small or you have none, the same commands run in a Colab notebook with a GPU runtime. Colab already has PyTorch, so skip `pip install -r requirements.txt` (it would replace Colab's GPU build):
+
+```
+!git clone https://github.com/TomHsieh300/LLM_Project.git
+%cd LLM_Project
+!python make_data.py
+!python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 64
+!python quiz_add.py --ckpt out/add.pt
+```
+
+On a Colab Tesla T4 (2026-12-01), the 4000 training steps took 72 seconds and the model scored 167/200 = 83.5% on unseen problems.
 
 ---
 
-## LLM 的原理（精簡版）
+## How an LLM works (short version)
 
-### 1. 它只做一件事：預測下一個 token
+### 1. It does one thing: predict the next token
 
-輸入「今天天氣很」，模型輸出詞彙表裡每個字的機率：「好」40%、「熱」25%、「冷」15%……挑一個接上去，再預測下一個。ChatGPT、Claude 的回答就是這樣一個字一個字「接龍」出來的（`model.py` 的 `generate()`）。
+Give the model "The weather today is very" and it outputs a probability for every token in its vocabulary: "hot" 40%, "nice" 25%, "cold" 15%, and so on. It picks one, appends it, and predicts the next. ChatGPT and Claude write their answers this way, one token at a time (`generate()` in `model.py`).
 
-### 2. Transformer 是怎麼預測的
+### 2. How a Transformer makes the prediction
 
 ```
-文字 → Tokenizer → token 編號 → Embedding（變成向量）+ 位置向量
-     → [ attention → MLP ] × N 層
-     → 輸出每個 token 的機率
+text → tokenizer → token ids → embedding (vectors) + position vectors
+     → [ attention → MLP ] × N layers
+     → a probability for every token
 ```
 
-- **Embedding**：每個 token 變成一個向量，訓練後意思相近的字向量也相近。
-- **self-attention（自注意力）**：每個字去「看」前面所有字，決定哪些跟自己有關。例如「小明把蘋果給了小華，**他**很開心」，「他」需要注意到「小華」。這是 Transformer 的核心發明（2017 年論文 *Attention Is All You Need*）。
-- **MLP**：每個位置各自做非線性加工，大量「知識」存在這裡。
-- **residual connection（殘差連接） + LayerNorm**：讓網路可以疊到上百層還訓練得動。
+- **Embedding**: every token becomes a vector. After training, tokens with similar meanings have similar vectors.
+- **Self-attention**: every token looks at all the tokens before it and decides which ones matter to it. In "Alice gave the apple to Bob, and **he** was happy", "he" needs to attend to "Bob". This is the core idea of the Transformer (the 2017 paper *Attention Is All You Need*).
+- **MLP**: each position is processed on its own with a non-linear function. Much of the model's "knowledge" is stored here.
+- **Residual connections + LayerNorm**: these let the network stack up to hundreds of layers and still train.
 
-### 3. 為什麼 Transformer 讓 AI 變這麼強？
+### 3. Why did the Transformer make AI so strong?
 
-Transformer 本身不是魔法，它強在**三件事剛好湊在一起**：
+The Transformer is not magic. It is strong because **three things came together**:
 
-1. **可以平行訓練**：舊的 RNN 必須一個字一個字依序處理；Transformer 一次處理整段，完美契合 GPU，於是能用上巨量算力。
-2. **任意距離的關聯**：attention 讓第 1 個字和第 10000 個字可以直接互動，不會像 RNN 那樣「傳話傳到忘記」。
-3. **scaling law**：2020 年的研究發現，loss 對模型大小、資料量、算力都呈 power law，放大之後的效果可以事先預測。
+1. **It trains in parallel.** Older RNNs process text one token at a time, in order. A Transformer processes a whole passage at once, which fits GPUs perfectly, so it can use huge amounts of compute.
+2. **It connects tokens at any distance.** Attention lets token 1 and token 10,000 interact directly, instead of passing a message down a long chain the way an RNN does and losing it along the way.
+3. **Scaling laws.** Research in 2020 found that the loss follows a power law in model size, data size and compute, so the result of scaling up can be predicted in advance.
 
-所以真正的原因是：**一個簡單、可擴展的架構 + 網路上幾乎所有的文字 + 巨量 GPU**。為了把「下一個字」猜準，模型被迫學會文法、事實、邏輯，甚至一些推理能力。
+So the real reason is **a simple, scalable architecture + nearly all the text on the internet + a huge number of GPUs**. To predict the next token well, the model is forced to learn grammar, facts, logic, and even some reasoning.
 
-### 4. 從「接龍機器」到「聊天助理」
+### 4. From "next-token machine" to "chat assistant"
 
-| 階段 | 做什麼 | 本專案有嗎 |
+| Stage | What happens | In this project? |
 |---|---|---|
-| pretraining（預訓練） | 在海量文字上預測下一個字 | ✅（小規模） |
-| instruction fine-tuning（SFT） | 用「問題 → 好回答」範例繼續訓練，學會對話格式 | ❌ 可當進階練習 |
-| RLHF / RLAIF | 用人類或 AI 回饋強化，讓回答更有幫助、更安全 | ❌ |
+| Pretraining | Predict the next token over a huge amount of text | ✅ (small scale) |
+| Instruction fine-tuning (SFT) | Keep training on "question → good answer" examples to learn the chat format | ❌ good advanced exercise |
+| RLHF / RLAIF | Reinforce with human or AI feedback so answers are more helpful and safer | ❌ |
 
-### 5. 本專案 vs 真實 LLM
+### 5. This project vs a real LLM
 
-| | 本專案 | 大型 LLM（以 GPT-3 為例） |
+| | This project | A large LLM (GPT-3 as the example) |
 |---|---|---|
-| 參數 | ~80 萬 | GPT-3：1750 億 |
-| 層數 | 4 | GPT-3：96 |
-| 上下文 | 128 字元 | GPT-3：2,048 token |
-| Tokenizer | 單一字元 | BPE 子詞 |
-| 訓練資料 | 幾 MB | GPT-3：Common Crawl 部分過濾後 570 GB |
-| 訓練硬體 | 筆電 GPU，約 1 分鐘 | GPT-3：V100 GPU 叢集，張數與時間未公布 |
+| Parameters | ~800K | GPT-3: 175B |
+| Layers | 4 | GPT-3: 96 |
+| Context | 128 characters | GPT-3: 2,048 tokens |
+| Tokenizer | single characters | BPE subwords |
+| Training data | a few MB | GPT-3: 570 GB of filtered Common Crawl (part of its data) |
+| Training hardware | a laptop GPU, about 1 minute | GPT-3: a V100 GPU cluster; GPU count and training time not disclosed |
 
-**架構幾乎一樣，差的是規模。** 這就是 Scaling Law 的意思。
+**The architecture is almost the same. The difference is scale.** That is what scaling laws are about.
 
 ---
 
-## 建議學習路線 / 練習題
+## Suggested path / exercises
 
-1. 讀 `model.py`，從 `GPT.forward()` 開始往下追。
-2. 跑加法實驗，觀察 train loss 與 val loss 的變化。
-3. **調參數觀察**：`--n_layer 1` vs `--n_layer 6`；`--n_embd 32` vs `256`。模型變大一定變好嗎？
-4. **故意 overfitting（過擬合）**：用很小的文字檔訓練很久，看 val loss 何時開始上升（模型開始死背）。
-5. **拿掉 causal mask**（`masked_fill` 那行）：train loss 會異常地低，為什麼？（提示：它偷看了答案）
-6. **溫度**：`generate.py --temperature 0.3` vs `1.5`，比較輸出差異。
-7. 進階：把 tokenizer 換成 BPE（可參考 `tiktoken` 套件）；做一個小型 instruction fine-tuning 資料集。
+1. Read `model.py`, starting from `GPT.forward()` and following the calls down.
+2. Run the addition experiment and watch how the train loss and val loss change.
+3. **Change the settings**: `--n_layer 1` vs `--n_layer 6`; `--n_embd 32` vs `256`. Is a bigger model always better?
+4. **Overfit on purpose**: train for a long time on a very small text file and watch for the point where the val loss starts to rise (the model has started memorizing).
+5. **Remove the causal mask** (the `masked_fill` line): the train loss becomes suspiciously low. Why? (Hint: it is peeking at the answer.)
+6. **Temperature**: compare `generate.py --temperature 0.3` with `1.5`.
+7. Advanced: replace the tokenizer with BPE (see the `tiktoken` package); build a small instruction fine-tuning dataset.
 
-## 延伸資源
+## Further resources
 
-- Andrej Karpathy《Let's build GPT: from scratch, in code, spelled out》（YouTube）—— 本專案的設計靈感
-- *Attention Is All You Need*（Vaswani et al., 2017）
-- 3Blue1Brown 的 Transformer / attention 視覺化影片
+- Andrej Karpathy, *Let's build GPT: from scratch, in code, spelled out* (YouTube), the inspiration for this project
+- *Attention Is All You Need* (Vaswani et al., 2017)
+- 3Blue1Brown's videos visualizing Transformers and attention

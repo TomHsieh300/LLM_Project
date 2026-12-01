@@ -1,12 +1,13 @@
 """
-訓練迷你 GPT。
+Train the mini GPT.
 
-用法：
-    python train.py                          # 用 data/input.txt 訓練
+Usage:
+    python train.py                          # train on data/input.txt
     python train.py --data data/other.txt --steps 5000
 
-訓練的本質只有一句話：
-    給模型看一段文字，要它預測每個位置的「下一個字」，猜錯就調整 weight（權重）。重複幾千次。
+Training in one sentence:
+    Show the model some text, ask it to predict the next character at every position,
+    and nudge the weights whenever it guesses wrong. Repeat a few thousand times.
 """
 
 import argparse
@@ -33,19 +34,19 @@ args = p.parse_args()
 
 torch.manual_seed(1337)
 device = "cuda" if torch.cuda.is_available() else "cpu"
-print(f"使用裝置：{device}" + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
+print(f"Device: {device}" + (f" ({torch.cuda.get_device_name(0)})" if device == "cuda" else ""))
 
-# ---- 1. 準備資料：文字 → token 編號 ----
+# ---- 1. Data: text -> token ids ----
 text = open(args.data, encoding="utf-8").read()
 tok = CharTokenizer.from_text(text)
 data = torch.tensor(tok.encode(text), dtype=torch.long)
 n = int(0.9 * len(data))
-train_data, val_data = data[:n], data[n:]  # 留 10% 當驗證集：檢查模型是在「學」還是在「背」
-print(f"資料：{len(text):,} 個字元，詞彙表大小 {tok.vocab_size}")
+train_data, val_data = data[:n], data[n:]  # hold out 10% as validation: is the model learning or memorizing?
+print(f"Data: {len(text):,} characters, vocab size {tok.vocab_size}")
 
 
 def get_batch(split):
-    """隨機切出 batch_size 段文字。y 就是 x 往右移一格 —— 每個位置的「下一個字」。"""
+    """Cut batch_size random chunks of text. y is x shifted left by one: the next character at every position."""
     d = train_data if split == "train" else val_data
     ix = torch.randint(len(d) - args.block_size - 1, (args.batch_size,))
     x = torch.stack([d[i : i + args.block_size] for i in ix])
@@ -67,7 +68,7 @@ def estimate_loss(model, iters=50):
     return out
 
 
-# ---- 2. 建立模型 ----
+# ---- 2. Build the model ----
 cfg = GPTConfig(
     vocab_size=tok.vocab_size,
     block_size=args.block_size,
@@ -77,15 +78,15 @@ cfg = GPTConfig(
     dropout=args.dropout,
 )
 model = GPT(cfg).to(device)
-print(f"模型參數量：{model.num_params():,}")
-# 對照：隨機亂猜的 loss = ln(vocab_size)，訓練後應該要明顯低於這個值
-print(f"隨機亂猜的 loss 約為 {torch.log(torch.tensor(float(tok.vocab_size))).item():.2f}")
+print(f"Parameters: {model.num_params():,}")
+# Baseline: random guessing gives loss = ln(vocab_size). A trained model should be well below it.
+print(f"Loss of random guessing: about {torch.log(torch.tensor(float(tok.vocab_size))).item():.2f}")
 
 optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.1)
-# learning rate 先暖身再慢慢下降（cosine），大模型訓練的標準做法
+# Learning rate warms up, then decays (cosine): the usual recipe for training large models
 sched = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=args.lr, total_steps=args.steps, pct_start=0.05)
 
-# ---- 3. 訓練迴圈 ----
+# ---- 3. Training loop ----
 t0 = time.time()
 for step in range(args.steps + 1):
     if step % args.eval_every == 0 or step == args.steps:
@@ -95,21 +96,21 @@ for step in range(args.steps + 1):
         break
 
     x, y = get_batch("train")
-    _, loss = model(x, y)           # 前向：算出預測有多差
+    _, loss = model(x, y)           # forward pass: how wrong are the predictions?
     optimizer.zero_grad(set_to_none=True)
-    loss.backward()                 # backpropagation（反向傳播）：算出每個 weight 該往哪個方向調
+    loss.backward()                 # backpropagation: which way should each weight move?
     torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-    optimizer.step()                # 更新 weight
+    optimizer.step()                # update the weights
     sched.step()
 
-# ---- 4. 存檔 + 試著生成一段 ----
+# ---- 4. Save, then generate a sample ----
 import os
 
 os.makedirs(os.path.dirname(args.out), exist_ok=True)
 torch.save({"model": model.state_dict(), "config": cfg.__dict__, "chars": tok.chars}, args.out)
-print(f"\n模型已存到 {args.out}")
+print(f"\nModel saved to {args.out}")
 
 model.eval()
 start = torch.tensor([tok.encode(text[0])], dtype=torch.long, device=device)
-print("\n---- 生成範例 ----")
+print("\n---- Sample ----")
 print(tok.decode(model.generate(start, 300, temperature=0.8, top_k=20)[0].tolist()))

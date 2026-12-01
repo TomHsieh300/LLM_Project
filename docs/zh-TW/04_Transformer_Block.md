@@ -1,3 +1,5 @@
+[English](../en/04_transformer_block.md) | **繁體中文**
+
 # 第 4 課：組裝 Transformer——MLP、residual、LayerNorm
 
 ## 學習目標
@@ -34,8 +36,8 @@
 
 ```python
 def forward(self, x):
-    x = x + self.attn(self.ln1(x))
-    x = x + self.mlp(self.ln2(x))
+    x = x + self.attn(self.ln1(x))  # talk to the other tokens
+    x = x + self.mlp(self.ln2(x))   # think it over alone
     return x
 ```
 
@@ -46,10 +48,12 @@ GPT 就是把這個 Block 疊 N 層（本專案 4 層，GPT-3 96 層）。
 ## 4.2 MLP：每個 token 自己加工
 
 ```python
-nn.Linear(n_embd, 4 * n_embd),   # 128 → 512：放大
-nn.GELU(),                       # 非線性
-nn.Linear(4 * n_embd, n_embd),   # 512 → 128：縮回
+nn.Linear(cfg.n_embd, 4 * cfg.n_embd),  # expand 4x
+nn.GELU(),                              # non-linearity, so the network can learn complex functions
+nn.Linear(4 * cfg.n_embd, cfg.n_embd),  # shrink back
 ```
+
+`n_embd=128` 時，第一層是 128 → 512（放大），第二層是 512 → 128（縮回）。
 
 - attention（注意力）只是在做「加權平均」，本質上是線性的。**GELU 這種非線性函數**讓網路能學複雜的函數。
 - 為什麼放大 4 倍？這是沿用原始論文的設定：base model 的 d_model = 512、d_ff = 2048。
@@ -85,11 +89,13 @@ nn.Linear(4 * n_embd, n_embd),   # 512 → 128：縮回
 讀 `model.py` 的 `GPT.forward()`：
 
 ```python
-x = self.tok_emb(idx) + self.pos_emb(pos)   # 第 2 課：token 意思 + 位置
-for block in self.blocks:                    # 第 3、4 課：N 層 Transformer
+x = self.drop(self.tok_emb(idx) + self.pos_emb(pos))  # (B, T, C)
+for block in self.blocks:                              # 第 3、4 課：N 層 Transformer
     x = block(x)
-logits = self.head(self.ln_f(x))             # 轉回詞彙表上的分數
+logits = self.head(self.ln_f(x))  # (B, T, vocab_size)
 ```
+
+第一行是第 2 課的 token 意思 + 位置；最後一行轉回詞彙表上的分數。
 
 最後的 `self.head` 把每個位置的 128 維向量，轉成 `vocab_size` 個分數（logits）。
 分數最高的 token 就是模型認為最可能的下一個字。

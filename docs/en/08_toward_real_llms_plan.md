@@ -1,0 +1,193 @@
+**English** | [繁體中文](../zh-TW/08_邁向真正的LLM_規劃.md)
+
+# Lesson 8 Plan: From a Mini GPT to Real LLM Training Experience
+
+> This is a **plan**, not a lesson. After you finish Lesson 7, turn each stage of this plan into a full lesson.
+> Revised 2026-11-24: every statement is marked as a "verified fact", "measured locally", or "not yet verified". Sources are listed at the end.
+
+## Goal
+
+Build the foundation needed for CMU 11-768 "AI Agents", and finish the parts that can run on this laptop (RTX 500, 4GB VRAM).
+
+## 1. Verified facts
+
+### 1. CMU 11-768 (course site cmu-agents.com, read directly)
+
+- **Prerequisite, original text**: "Prior experience training neural language models." Recommended background: "11-667, 11-711, 10-202, or equivalent experience."
+- **Recordings and slides**: on the schedule, sessions 1 to 14 (8/25 to 10/8) all have Slides and Recording links. Sessions from 10/20 on currently list only Slides, or no links yet.
+- **The three assignments are public GitHub repos** (`cmu-agents/assignment-1`, `-2`, `-3`), but only CMU students can submit.
+- **Schedule topics (in order)**: Tool Use → Context Management → Skills and Memory → Planning / Multi-Agent → Coding Agents → Computer Use Agents → **SFT** → **RL Basics** → Deep Research Agents → **Advanced RL Algorithms** → **RL Systems** → Agent Safety → OpenHands → Orchestration (LangGraph) → Observability → then interaction, search, and guest lectures.
+- **Grading**: Assignment 1 Harness 10%, Assignment 2 Eval 15%, Assignment 3 Training 15%. The second half of the semester is a research project in teams of 2 to 4.
+
+What the three assignments actually ask for, and what resources they need (read from each repo's `ASSIGNMENT.md`):
+
+| Assignment | What you do | Model and resources | Can a laptop do it? |
+|---|---|---|---|
+| **A1 Harness** | Implement a ReAct loop, tools such as `execute` / `send_message`, skill loading, and **context compaction**; fix a chess app; run one SWE-bench task (`django__django-15368`) | Default model `deepseek/deepseek-v4-flash-0731`, through an OpenAI-compatible API; code runs in a Modal cloud sandbox. API credits go only to enrolled students | The harness code itself is pure Python; you pay for the model API and Modal yourself |
+| **A2 Eval** | Write a validator that detects four kinds of errors made by a data visualization agent, scored with MCC; write at least 5 tasks of your own and label them by hand | The validator model is fixed to `Qwen/Qwen3-VL-30B-A3B-Instruct-FP8`, deployed in a GPU container on Modal; the course provides Modal credits | No, a 30B model needs a cloud GPU |
+| **A3 Training** | Implement group advantage, REINFORCE, GRPO, and async GRPO; train on Number Search and TextCraft-Synth | Base model `Qwen/Qwen3.5-4B` + LoRA rank 32; each training server uses 2 to 4 H100s. The docs say Number Search costs about $10 and 40 minutes per run; TextCraft about $100 and 6 to 8 hours | Training, no. But the docs state: "The tests and the entire data pipeline run locally, without a GPU or a backend service." |
+
+A3 algorithm details (original text): the advantage is `A_i = r_i − (1/G)·Σ r_k`; "Following Dr.GRPO, we do not divide by the group's reward standard deviation, and we do not add a KL penalty."
+
+**Conclusion (derived from the facts)**: the 11-768 lectures, slides, and assignment descriptions are all visible. But actually running all three assignments depends on cloud resources, and the A3 training cannot run on any laptop. So the role of this lesson is to work through the same **concepts** on a laptop with small models.
+
+### 2. Harvard CS2680 (course site cs2680.com, read directly)
+
+Earlier I said this course was "free and public, with recordings online, and the only prerequisite is Python + PyTorch". **After checking, that was wrong.** Corrections:
+
+- **Prerequisite, original text**: "CS61, and at least one graduate-level course in computer systems. Comfort with Python and PyTorch is assumed."
+- **No recordings.** Original text from the policy page FAQ: "Will lectures be recorded? No, the lectures will not be recorded."
+- **No compute for auditors**: "We are not able to provide access to computing for auditing students."
+- **Resources the assignments need**: Claude Code ("required in every assignment"), a model API provided by the course, and "one RTX PRO 4500 (32 GB)" for Assignments 4 and 5.
+- **What is visible**: the schedule, reading links for each session, links to slide PDFs (the links exist, but I did not download them, so whether they are publicly readable is **not yet verified**), and the students' public blog (blog.cs2680.com).
+- **Schedule**: Part I is agents (how Claude Code works, context management and tool design, multi-agent, memory, evaluation, cost). Part II is LLM serving (intro to GPUs, batching / paging / parallelism, speculative decoding, KV-cache, pruning and quantization, prefix caching, routing).
+
+**Conclusion**: for people outside Harvard, CS2680 works only as a **reading list** (schedule + readings + possibly slides). It is not a course you can follow along with. The Part II topics relate to Lesson 9 (deployment).
+
+### 3. Tools and models (checked on PyPI and Hugging Face, 2026-11-24)
+
+| Item | Fact |
+|---|---|
+| Local environment | Python 3.14.5, torch 2.11.0+cu128; GPU compute capability (8, 9); 4093 MiB VRAM total, 3241 MiB free when measured |
+| `transformers` | 5.24.0 (2026-11-21), requires Python ≥ 3.11, PyTorch ≥ 2.6 |
+| `peft` | 0.22.0 (2026-11-19), requires Python ≥ 3.11, classifiers include Python 3.14 |
+| `bitsandbytes` | 0.50.2 (2026-08-27), **has a `win_amd64` wheel**; the Windows x86-64 build table in the official docs includes CUDA 12.8 and sm89. So this laptop's environment is within official support |
+| `trl` | The docs list `SFTTrainer`, `DPOTrainer`, `GRPOTrainer`. Could not get version info from PyPI, **version not verified** |
+| `Qwen/Qwen2.5-0.5B-Instruct` | 494,032,768 parameters, apache-2.0, context 32,768; the chat template has a tools branch |
+| `Qwen/Qwen3-0.6B` | 751,632,384 parameters (the name says 0.6B, actually about 0.75B), apache-2.0; the README says it supports tool calling; thinking mode is on by default |
+| `HuggingFaceTB/SmolLM2-360M-Instruct` | 361,821,120 parameters, apache-2.0; the chat template has **no** tools branch |
+| `google/gemma-3-270m` | Gated, you must first accept Google's license. Not used |
+| `microsoft/Aion-1.0-Instruct-2.3B` (checked 2026-11-27) | 2,288,831,488 parameters, MIT, bfloat16 weights about 4.6GB; custom architecture, loading needs `trust_remote_code=True`; context 32,768; supports eight languages including Chinese; the chat template supports tool calling (`<\|tool_call\|>{"name": ..., "arguments": ...}<\|/tool_call\|>`). The model card **does not mention** fine-tuning, LoRA, or PEFT at all |
+| `microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU` | INT4 quantized version of the same model, about 1.3GB, runs with `onnxruntime-genai` (pins `onnxruntime-webgpu==1.27.0`, `onnxruntime-genai==0.14.1`); target hardware is listed as GPU via WebGPU, and CPU also works. Inference only |
+| Google Colab free tier | Official FAQ: "notebooks can run for at most 12 hours"; GPU models and quotas are **not published** ("vary over time") |
+| Kaggle | Could not fetch the official page, GPU model and weekly quota **not verified** |
+
+### 4. Hello-Agents (read the English text of Ch 4, 7, 11, 12, and Extra07)
+
+The last 20 to 40% of Ch 7, 11, and 12 was read through summaries. The table below lists only what was read word for word.
+
+| Chapter | Actual content | Resources needed |
+|---|---|---|
+| **Ch 4** | Hand-written `ReActAgent`, Plan-and-Solve (`Planner`, `Executor`), `ReflectionAgent`. ReAct output is parsed **with regex on text** (`Thought:` / `Action:` / `Finish[...]`), not native function calling. Only one `Search` tool is implemented | `pip install openai python-dotenv`; any OpenAI-compatible API; search uses SerpApi (sign-up required). No GPU requirement stated |
+| **Ch 7** | Builds the `HelloAgents` framework: `Message`, `Config`, an `Agent` abstract class, four kinds of agents, a tool registry. 7.4.5 `FunctionCallAgent` uses the native `tools=` API. 7.2.2 shows how to connect a **local model** with vLLM or Ollama | `hello-agents==0.1.1`; local model examples are `Qwen/Qwen1.5-0.5B-Chat` (vLLM) and `llama3` (Ollama) |
+| **Ch 11** | Base model **`Qwen/Qwen3-0.6B`** + LoRA, dataset **GSM8K** (7,473 train / 1,319 test), SFT first and then **GRPO**, built on TRL underneath. Training goes through its packaged `RLTrainingTool`; **the chapter does not show the training loop code** | Original text: "4GB memory use batch_size=1-2"; the full config is "suitable for training on GPUs with 8GB memory, estimated to take 30-60 minutes"; GRPO uses more memory than SFT, no number given. No mention of Windows |
+| **Ch 12** | Evaluates BFCL (tool calling, checked by AST comparison) and GAIA (466 tasks, gated dataset, needs an HF token) | `hello-agents[evaluation]==0.2.7`; `bfcl-eval` needs `numpy<=2.0.0`, which conflicts with the local numpy 2.5.4, so it needs a separate environment |
+| **Extra07** | Environment setup, Chinese version only. Recommends AIHubmix (says it has free credits) and ModelScope (says 2000 free calls per day, requires linking an Alibaba Cloud account) | Python 3.10+ |
+
+Note: chapters pin different `hello-agents` versions (0.1.1, 0.2.5, 0.2.7). Ch 4 and Extra07 also name environment variables differently (`LLM_*` vs `OPENAI_*`).
+
+### 5. Measured locally (2026-11-24, with the project's `model.py`, vocab 5000, block_size 256)
+
+| Model | Parameters | batch | Time per step | Peak VRAM |
+|---|---|---|---|---|
+| 6 layers, n_embd 384 | 14.6M | 32 | 401 ms | 2678 MiB |
+| 8 layers, n_embd 512 | 30.5M | 32 | 2913 ms | 4300 MiB (over 4GB, spills into shared memory, 7x slower) |
+| 8 layers, n_embd 512 | 30.5M | 16 | 386 ms | 2390 MiB |
+
+Converted: the 14.6M model runs 5000 steps in about 33 minutes. The 30.5M model needs batch 16 and runs 5000 steps in about 32 minutes.
+
+## 2. What this laptop can and cannot do
+
+| Approach | Status | Basis |
+|---|---|---|
+| Train a 15M to 30M parameter GPT from scratch | ✅ **Measured** | Table above |
+| LoRA fine-tune a model of about 0.5B | ⚠️ **Not yet measured** | Hello-Agents Ch 11 says 4GB uses batch_size 1-2 (for Qwen3-0.6B). Model weights in fp16 are about 1GB (494M × 2 bytes, calculated). Whether it really runs is known only after downloading the model and trying |
+| 4-bit quantization (QLoRA) | ⚠️ **Not yet measured** | bitsandbytes officially supports this environment, but it has not been installed on this machine |
+| LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌ (fp16) / ⚠️ 4-bit **not yet verified** | The 4.6GB of weights exceeds 4GB VRAM. A 4-bit load should fit in theory, but it is a custom architecture, and the model card does not say whether `peft` and `bitsandbytes` work with it |
+| Full fine-tune of 0.5B | ❌ | In fp32 each parameter needs weight + gradient + two Adam moments = 16 bytes, 494M × 16 ≈ 7.9GB, over 4GB |
+| 11-768 A3 training | ❌ | Needs 2 to 4 H100s |
+
+## 3. Stage plan
+
+### Stage 1: Scale up your own GPT (optional, about half a day)
+
+Use the 14.6M config (6 layers, n_embd 384, block_size 256, batch 32), and switch the training data to tens of MB of text. Based on the measurement, 5000 steps take about 33 minutes.
+
+- What you learn: trade-offs when VRAM runs short. The measurement already showed that a 30M model at batch 32 spills over and runs 7x slower, and batch 16 fixes it
+- `tokenizer.py` is character-level, so Chinese data gives a vocab of several thousand, and the embedding table grows
+
+### Stage 2: SFT on the mini GPT (about 1 day)
+
+1. Use the model from Stage 1 or Lesson 7 as the base
+2. Make 200 to 500 examples in the form "問：…\n答：…" (Q: … A: …)
+3. Keep training with the same `train.py`, and compare the output for the same prompt before and after SFT
+4. Extension: compute the loss only on tokens after "答：" (loss masking)
+
+This maps to 11-768 session 8, "Training 1: Supervised Fine-Tuning (SFT)". You can watch that recording first.
+
+### Stage 3: LoRA fine-tune a small open-source model (about 2 to 3 days)
+
+- **Model**: `Qwen/Qwen2.5-0.5B-Instruct` (494M, apache-2.0, the chat template has a tools branch, so Stage 4 can use it directly). The fallback is `Qwen/Qwen3-0.6B`, the same model as Hello-Agents Ch 11, but it actually has 752M parameters and thinking is on by default
+- **Tools**: `transformers` 5.24.0 + `peft` 0.22.0, both support Python 3.14
+- **Why not Aion-1.0-Instruct-2.3B as the base model**: Aion is a model and LoRA is a method, so one does not replace the other. Using it as a LoRA base, the 4.6GB of weights does not fit in 4GB VRAM, and the custom architecture makes debugging harder. This stage is about learning the LoRA workflow, so the smaller and more standard the model, the better
+- **First step, a feasibility test**: load the model, run a few LoRA steps at batch_size 1, and record peak VRAM. This step decides whether the rest happens on the laptop or on Colab
+- After that: prepare SFT data, format it with the chat template, train, compare before and after, merge the LoRA
+- Reference: Hello-Agents Ch 11, sections 11.3.2 and 11.3.3 (LoRA config: rank 8 or 16, target modules `q_proj`, `k_proj`, `v_proj`, `o_proj`, learning rate 5e-5)
+
+### Stage 4: Agent harness (about 2 days; originally 1 day, extended based on what A1 covers)
+
+Build it against the four things 11-768 Assignment 1 actually asks for:
+
+1. **ReAct loop**: start with text parsing (the regex approach from Hello-Agents Ch 4), then switch to native function calling (Ch 7, 7.4.5)
+2. **Tools**: 2 or 3, for example a calculator, file reading, running shell commands
+3. **Context compaction**: when the conversation gets too long, have the model summarize it into working memory. This is A1 Part 2, and the original plan missed it
+4. **Small evaluation**: 10 tasks, graded automatically
+
+- Model: the local model from Stage 3, or an OpenAI-compatible API
+- Candidate local model: `microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU` (INT4, about 1.3GB, the model card states it supports tool calling). Tool calling at 2.3B should be more stable than at 0.5B, but that is an inference. Its speed and VRAM on this laptop are **not yet measured**. It runs on `onnxruntime-genai`, not `transformers`, and not an OpenAI-compatible API, so the harness needs an extra interface layer
+- Materials: 11-768 recordings for sessions 1 to 3 (What Is an Agent, Tool Use, Context Management); Hello-Agents Ch 4 and Ch 7
+- You can read the A1 repo's `ASSIGNMENT.md` and starter code directly as a template. Actually running it requires your own model API and a Modal account (paid)
+
+### Stage 5: RL, from REINFORCE to GRPO (about 2 days; originally half a day)
+
+The original plan was a small DPO experiment. After checking, it now follows the same path as 11-768 (sessions 9 and 11, and A3):
+
+1. **Concepts**: policy, reward, REINFORCE, group advantage. Watch the 11-768 recordings for session 9, "Reinforcement Learning Basics", and session 11, "Advanced RL Algorithms"
+2. **Hand-write REINFORCE and GRPO on your own mini GPT**: use the addition task, reward = 1 for a correct answer. Sample G answers per prompt, and compute the advantage with the A3 formula `A_i = r_i − mean(r)`. The model has only 800K parameters, so it will definitely run, and you write every line of the training loop yourself
+3. **Read A3's `ASSIGNMENT.md` and run its tests and data pipeline locally** (the docs state no GPU is needed). Implement `compute_group_advantages` and the other functions until the tests pass. Skip the training step
+4. Optional: follow Hello-Agents Ch 11 and run GRPO once on Qwen3-0.6B + GSM8K. It says 4GB uses batch_size 1-2, and GRPO uses more memory than SFT. If the laptop cannot run it, use Colab
+
+### Stage 6: Follow 11-768
+
+- Sessions 1 to 14 have recordings. Watch them in schedule order. From session 15 on, there are only slides for now
+- Earlier stages already cover: sessions 2 and 3 (Stage 4), session 8 (Stages 2 and 3), sessions 9 and 11 (Stage 5)
+- Assignment 2 (evaluation) has no matching hands-on work on the laptop. Just read the description. BFCL from Hello-Agents Ch 12 can serve as a substitute exercise, but it needs a separate environment with numpy ≤ 2.0
+- CS2680 as supplementary reading: the readings on its schedule, and the slides (if they can be downloaded)
+
+## 4. Time estimates
+
+| Stage | Roughly |
+|---|---|
+| 1 Scale up GPT (optional) | Half a day |
+| 2 Mini SFT | 1 day |
+| 3 LoRA fine-tuning | 2 to 3 days |
+| 4 Agent harness | 2 days |
+| 5 RL | 2 days |
+
+These are estimates, not measurements. This lesson and Lesson 9 do not depend on each other.
+
+## 5. Not yet verified
+
+- [ ] Actual VRAM and speed of LoRA on a 0.5B model on this laptop (needs a download of about 1GB)
+- [ ] Actually installing bitsandbytes on this machine and loading in 4-bit
+- [ ] `trl`'s PyPI version and Python 3.14 compatibility
+- [ ] Whether the Aion ONNX-WebGPU version runs on this laptop, and how fast; whether `onnxruntime-genai` 0.14.1 supports Python 3.14
+- [ ] Whether Aion's safetensors version can be LoRA-trained with 4-bit + `peft`
+- [ ] Kaggle free GPU model and quota
+- [ ] Whether CS2680's slide PDFs are publicly readable
+- [ ] Whether the 11-768 recording links actually play (only confirmed that the schedule has links)
+- [ ] Details from the later parts of Hello-Agents Ch 7, 11, 12 (read through summaries)
+- [ ] Actual cost of running 11-768 A1 once at your own expense (the docs do not say)
+
+## Sources
+
+- 11-768 course site: <https://www.cmu-agents.com/> (Syllabus, Schedule, Assignments pages)
+- 11-768 assignments: <https://github.com/cmu-agents/assignment-1>, [assignment-2](https://github.com/cmu-agents/assignment-2), [assignment-3](https://github.com/cmu-agents/assignment-3)
+- CS2680 course site: <https://cs2680.com/> (home, policy, assignments, computing pages)
+- Hello-Agents: <https://github.com/datawhalechina/hello-agents> (`docs/chapter4`, `chapter7`, `chapter11`, `chapter12`, `Extra-Chapter/Extra07`)
+- PyPI: [bitsandbytes](https://pypi.org/project/bitsandbytes/), [peft](https://pypi.org/project/peft/), [transformers](https://pypi.org/project/transformers/)
+- [bitsandbytes installation docs](https://huggingface.co/docs/bitsandbytes/main/en/installation), [TRL docs](https://huggingface.co/docs/trl/index)
+- Hugging Face: [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct), [Aion-1.0-Instruct-2.3B](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B), [Aion-1.0-Instruct-2.3B-ONNX-WebGPU](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU)
+- [Google Colab FAQ](https://research.google.com/colaboratory/faq.html)
+
+[← Back to index](00_index.md)

@@ -1,11 +1,11 @@
 """
-產生一份「加法」訓練資料：每行像 "47+385=432"。
+Make an addition training set: one problem per line, like "47+385=432".
 
-為什麼用加法？因為很容易驗證模型是「學會規則」還是「死背答案」：
-所有可能的題目有 100 萬題，我們只給它看其中一部分，再拿它沒看過的題目考它。
-這正是 LLM 能「泛化」的縮影 —— 從大量例子中歸納出規律。
+Why addition? It makes it easy to tell whether the model learned the rule or memorized answers:
+there are 1,000,000 possible problems, the model sees only some of them, and we test it on ones it never saw.
+This is a small version of how an LLM generalizes: it finds patterns in many examples.
 
-用法：
+Usage:
     python make_data.py
     python train.py --data data/add.txt --steps 4000
     python generate.py --ckpt out/ckpt.pt --prompt "123+456=" --tokens 5
@@ -22,4 +22,4 @@ for _ in range(60000):
     lines.append(f"{a}+{b}={a + b}")
 with open("data/add.txt", "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + "\n")
-print(f"已寫入 data/add.txt：{len(lines)} 題（所有可能題目共 1,000,000 題）")
+print(f"Wrote data/add.txt: {len(lines)} problems (out of 1,000,000 possible)")
