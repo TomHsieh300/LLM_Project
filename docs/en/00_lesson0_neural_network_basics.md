@@ -187,6 +187,20 @@ layer 2 scores: run 3.39, movie −0.18, sleep −0.93
 softmax:        run 96%, movie 3%, sleep 1%     → "go for a run"
 ```
 
+Again, one layer at a time. "Tired" is 0, so its two lines are drawn faint and dashed: anything times 0 is 0, so they have no effect.
+
+![Situation 2, step 1: tired is 0, so layer 1 becomes 0.98 and 0.27](../images/lesson0_two_layer_case2_step1_en.svg)
+
+Layer 1 is now [0.98, 0.27]: "want to run" went up and "want to stay" went down. Layer 2 computes its scores from these two new numbers:
+
+![Situation 2, step 2: use 0.98 and 0.27 to compute layer 2's three scores](../images/lesson0_two_layer_case2_step2_en.svg)
+
+Finally, softmax turns the scores into probabilities:
+
+![Situation 2, step 3: after softmax, "go for a run" is 96%](../images/lesson0_two_layer_case2_step3_en.svg)
+
+Put the three steps together:
+
 ![The two-layer network in situation 2: "tired" is 0, so its lines have no effect](../images/lesson0_two_layer_case2_en.svg)
 
 Compare the two figures. The weights and biases are exactly the same; only the input "tired" changed from 1 to 0. Its two lines (−4 and +3) no longer have any effect, layer 1 changes from [0.50, 0.88] to [0.98, 0.27], and layer 2's answer changes from "watch a movie" to "go for a run".
