@@ -64,6 +64,58 @@ In one sentence: **the weights decide what to look at, the bias decides how stri
 ### From one neuron to a whole network
 
 A layer has many neurons, and the whole layer can be written as one matrix operation: `σ(W·a + b)`. In PyTorch this is `nn.Linear` plus an activation.
+
+**Example: two neurons in the same layer, looking at the same three inputs.**
+
+- Neuron 1, "want to go for a run": the example above, with weights (2, 3, −4) and bias −1.
+- Neuron 2, "want to stay home and watch a movie": weights (−1, 2, 3) and bias −2. Nice weather counts against it; having time and being tired both count for it.
+
+Today the weather is nice, I have time, and I am tired, so a = (1, 1, 1). One neuron at a time:
+
+```
+Neuron 1: 2×1 + 3×1 + (−4)×1 + (−1) = 0  → σ(0) = 0.50
+Neuron 2: (−1)×1 + 2×1 + 3×1 + (−2) = 2  → σ(2) = 0.88
+```
+
+Write each neuron's weights as a row and stack the rows. That is the matrix W:
+
+```
+        weather  time  tired
+W = [      2       3    −4  ]   ← neuron 1
+    [     −1       2     3  ]   ← neuron 2
+
+a = [1, 1, 1]   b = [−1, −2]
+```
+
+The rule for the matrix product W·a is "multiply each row by a element by element, then add". That is exactly each neuron taking its own weighted sum:
+
+```
+W·a     = [2+3−4, −1+2+3] = [1, 4]
+W·a + b = [0, 2]
+σ(...)  = [0.50, 0.88]    ← σ is applied to each number separately
+```
+
+The result is the same as computing one neuron at a time. **Each row of W is one neuron, b holds each neuron's own bias, and one matrix operation computes the whole layer.**
+
+You can also write each neuron as a **column**. That is the same matrix transposed (rows become columns):
+
+```
+               neuron 1  neuron 2
+weather a₁ [      2        −1    ]
+time    a₂ [      3         2    ]
+tired   a₃ [     −4         3    ]
+```
+
+Now the input a is written as a row and multiplied from the left: a·Wᵀ = [1, 4]. Each column is multiplied by a element by element and added up, and the result is the same. Both forms are correct; only the order of multiplication differs. PyTorch's `nn.Linear(3, 2)` stores the first form (its weight has shape 2×3, one row per neuron) and computes with the second: `a @ W.T + b`.
+
+Why write it as a matrix:
+
+- **It is short.** A layer with 1,000 neurons is still the single line `σ(W·a + b)`.
+- **GPUs are very good at matrix multiplication.** All the neurons are computed at the same time instead of one by one.
+- **This layer's output is the next layer's input.** [0.50, 0.88] can go straight in as the next layer's a and be multiplied by the next layer's W.
+
+In the video's handwritten digit network, the first layer has 784 pixel inputs and 16 neurons, so W is 16×784: 12,544 weights, plus 16 biases.
+
 Stack many layers and you get a neural network.
 
 > Why do we need σ at all? Without it, every layer is just a matrix multiplication. Even 100 stacked layers can be merged into one matrix, so the depth is wasted. σ stops the layers from merging, and that lets the network represent complex functions.
