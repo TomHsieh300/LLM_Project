@@ -120,6 +120,43 @@ Most of the memory goes to the output-layer logits: batch 8 × 1024 × 151,936 (
 
 **Environment problems found**: Colab's preinstalled `torchao` is 0.10.0, while peft 0.21.2 requires a version above 0.16.0, so `get_peft_model` fails right away. The fix is to run `pip uninstall -y torchao` first (this test does not need it). Also, in transformers 5, `apply_chat_template(..., return_tensors="pt")` returns a dict, so pass `return_dict=True` and give `**enc` to `generate`.
 
+### 8. Running the 11-768 assignments at your own expense (checked 2026-12-01 against each assignment repo and the official docs)
+
+If you are not an enrolled student, you get neither the course's API credits nor its Modal credits, so all three assignments cost money.
+
+**A1 Harness**
+- There are only three settings (`.env.example`): `OPENAI_BASE_URL`, `OPENAI_API_KEY`, `OPENAI_MODEL=deepseek/deepseek-v4-flash-0731`. The harness uses the OpenAI SDK, so any OpenAI-compatible API can be plugged in
+- The assignment says "we intend the assignment to be solved with this model" (DeepSeek-V4-Flash); Part 3 compares two models, DeepSeek and GPT-Oss
+- APIs you can use:
+  - **OpenAI API**: native support, the least likely to cause problems; but the model differs from the assignment's
+  - **Claude API**: there is an official OpenAI SDK compatibility layer (base URL `https://api.anthropic.com/v1/`). The official docs say it is "primarily intended to test and compare model capabilities, and is not considered a long-term or production-ready solution". Newer models also return a 400 for `temperature` below 1 or a forced `tool_choice`. Whether the A1 harness sends either is **not yet verified**
+  - **An OpenAI-compatible service that offers DeepSeek-V4-Flash**: matches the assignment. The "provider/model" format of the model name looks like an aggregator such as OpenRouter; this is an inference, **not yet verified**
+- Modal: the sandbox where the agent runs code is on Modal. The assignment warns that an environment that does not shut down cleanly keeps using credits
+- Cost: the assignment gives no token usage or dollar amount
+
+**A2 Eval**
+- The validator is fixed as `Qwen/Qwen3-VL-30B-A3B-Instruct-FP8`: "you may not replace it or call another model". So no external model API is used
+- `infrastructure/validator_model.py`: `gpu="L40S:1"`, `max_containers=1`, scales to zero after 5 idle minutes. An L40S on Modal is $0.000542/second (about $1.95/hour, calculated)
+- The assignment does not say how many hours you will need
+
+**A3 Training**
+- A self-hosted SkyRL server on Modal (`skyrl_tinker_modal/README.md`): Number Search uses 2 H100s, TextCraft training uses 4, Part 5 evaluation uses 2; the first image build takes 20 minutes or more and is billed as 1 H100
+- The assignment's estimates: Number Search about $10 and about 40 minutes per run; TextCraft about $100 and 6 to 8 hours
+- Seven required runs (`configs/required_runs.yaml`): 6 Number Search and 1 TextCraft. That adds up to about $160, plus the image build and evaluation (**a calculated estimate**; the assignment gives no total)
+- Each server shuts down after 5 idle minutes (those 5 minutes are still billed) and has a 12-hour timeout; the assignment warns: "never leave the TextCraft server up overnight"
+- The final LoRA adapter has to be uploaded as a public Hugging Face repo
+
+**Modal prices (modal.com/pricing)**
+
+| Item | Price |
+|---|---|
+| Starter plan | $0 per month, with $30 of free credits per month |
+| H100 | $0.001097/second (about $3.95/hour) |
+| L40S | $0.000542/second (about $1.95/hour) |
+| Academic program | Up to $10k for graduate students, labs and researchers, by application |
+
+In short, at your own expense: A1 costs model API usage plus a little Modal; A2 costs Modal L40S time; A3 costs about $160 or more of H100 time. Modal's $30 of monthly free credits does not cover A3.
+
 ## II. What the laptop and Colab can and cannot do
 
 | Approach | Laptop (4GB) | Colab T4 (15,360 MiB) | Basis |
@@ -129,8 +166,8 @@ Most of the memory goes to the output-layer logits: batch 8 × 1024 × 151,936 (
 | 4-bit quantization (QLoRA) | ⚠️ **Not yet measured** | ⚠️ **Not yet measured** | bitsandbytes officially supports the laptop's environment, but it has not been installed on that machine |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌ (fp16) / ⚠️ 4-bit **not yet verified** | ⚠️ The 4.6GB of fp16 weights fits in 15GB, **not yet measured** | It is a custom architecture, and the model card does not say whether `peft` and `bitsandbytes` work with it |
 | Full fine-tune of 0.5B | ❌ | ⚠️ About 7.9GB by calculation, fits in 15GB, **not yet measured** | In fp32 each parameter needs weight + gradient + two Adam moments = 16 bytes, 494M × 16 ≈ 7.9GB; activations not counted |
-| 11-768 A1 and A2 | ❌ | ❌ | They need a paid model API and Modal (A1), and a 30B model deployed on Modal (A2). The local GPU does not matter |
-| 11-768 A3 training | ❌ | ❌ | Needs 2 to 4 H100s; Colab gives one GPU at a time, and H100 cannot be selected |
+| 11-768 A1 and A2 | ❌ | ❌ | They need a paid model API and Modal (A1), and a 30B model deployed on Modal (A2). The local GPU does not matter; doable at your own expense, see part 8 above |
+| 11-768 A3 training | ❌ | ❌ | Needs 2 to 4 H100s; Colab gives one GPU at a time, and H100 cannot be selected. About $160 or more on Modal at your own expense, see part 8 |
 
 ### Things to watch when doing Lesson 8 on Colab
 
@@ -196,6 +233,7 @@ The original plan was a small DPO experiment. After checking, it now follows the
 - Earlier stages already cover: sessions 2 and 3 (Stage 4), session 8 (Stages 2 and 3), sessions 9 and 11 (Stage 5)
 - Assignment 2 (evaluation) has no matching hands-on work on the laptop. Just read the description. BFCL from Hello-Agents Ch 12 can serve as a substitute exercise, but it needs a separate environment with numpy ≤ 2.0
 - CS2680 as supplementary reading: the readings on its schedule, and the slides (if they can be downloaded)
+- Actually running the assignments costs money (see section I, part 8). Suggested order: run A3's local tests first (free) → run one A1 task with your own API and measure the real cost → then decide whether to run A3's Number Search (about $10)
 
 ## IV. Time estimates
 
@@ -222,6 +260,9 @@ These are estimates, not measurements. This lesson and Lesson 9 do not depend on
 - [ ] Whether the 11-768 recording links actually play (only confirmed that the schedule has links)
 - [ ] Details from the later parts of Hello-Agents Ch 7, 11, 12 (read through summaries)
 - [ ] Actual cost of running 11-768 A1 once at your own expense (the docs do not say)
+- [ ] Whether the A1 harness sends `temperature` or a forced `tool_choice` (decides whether the Claude compatibility layer works as is)
+- [ ] Which service offers DeepSeek-V4-Flash and at what price; whether GPT-Oss is offered on the OpenAI API
+- [ ] How many hours of L40S time A2 actually needs
 
 ## Sources
 
@@ -233,5 +274,7 @@ These are estimates, not measurements. This lesson and Lesson 9 do not depend on
 - [bitsandbytes installation docs](https://huggingface.co/docs/bitsandbytes/main/en/installation), [TRL docs](https://huggingface.co/docs/trl/index)
 - Hugging Face: [Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct), [Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B), [SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct), [Aion-1.0-Instruct-2.3B](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B), [Aion-1.0-Instruct-2.3B-ONNX-WebGPU](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU)
 - [Google Colab FAQ](https://research.google.com/colaboratory/faq.html)
+- 11-768 assignment files: assignment-1's `ASSIGNMENT.md` and `.env.example`; assignment-2's `ASSIGNMENT.md` and `infrastructure/validator_model.py`; assignment-3's `ASSIGNMENT.md`, `configs/required_runs.yaml` and `skyrl_tinker_modal/README.md`
+- [Modal pricing](https://modal.com/pricing), [OpenAI SDK compatibility in the Claude API](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)
 
 [← Back to index](00_index.md)

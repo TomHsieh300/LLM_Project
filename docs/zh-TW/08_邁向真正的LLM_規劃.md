@@ -120,6 +120,43 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 
 **遇到的環境問題**：Colab 內建的 `torchao` 是 0.10.0，peft 0.21.2 要求 0.16.0 以上，`get_peft_model` 會直接報錯。解法是先 `pip uninstall -y torchao`（這個測試用不到它）。另外 transformers 5 的 `apply_chat_template(..., return_tensors="pt")` 回傳的是 dict，要加 `return_dict=True` 再傳 `**enc` 給 `generate`。
 
+### 8. 自費跑 11-768 作業（2026-12-01 查各作業 repo 與官方文件）
+
+不是修課學生，就沒有課程發的 API 額度和 Modal credits，三份作業都要自己付錢。
+
+**A1 Harness**
+- 設定只有三項（`.env.example`）：`OPENAI_BASE_URL`、`OPENAI_API_KEY`、`OPENAI_MODEL=deepseek/deepseek-v4-flash-0731`。harness 用 OpenAI SDK，任何 OpenAI 相容的 API 都能接
+- 作業寫明 "we intend the assignment to be solved with this model"（DeepSeek-V4-Flash）；Part 3 要比較 DeepSeek 和 GPT-Oss 兩個模型
+- 可以用的 API：
+  - **OpenAI API**：原生支援，最不會出問題；但模型和作業不同
+  - **Claude API**：官方有 OpenAI SDK 相容層（base URL `https://api.anthropic.com/v1/`）。官方文件寫這層 "primarily intended to test and compare model capabilities, and is not considered a long-term or production-ready solution"；而且較新的模型收到 `temperature` 低於 1 或強制 `tool_choice` 會回 400。A1 的 harness 有沒有送這兩個參數**尚未查證**
+  - **提供 DeepSeek-V4-Flash 的 OpenAI 相容服務**：和作業一致。模型名稱的「供應商/模型」格式看起來像 OpenRouter 這類聚合服務，這是推論，**尚未查證**
+- Modal：agent 執行程式的 sandbox 跑在 Modal 上。作業提醒環境沒關乾淨，sandbox 會一直扣點
+- 花費：作業沒寫 token 用量或金額
+
+**A2 Eval**
+- validator 固定是 `Qwen/Qwen3-VL-30B-A3B-Instruct-FP8`："you may not replace it or call another model"。所以用不到外部模型 API
+- `infrastructure/validator_model.py`：`gpu="L40S:1"`、`max_containers=1`、閒置 5 分鐘縮到 0。L40S 在 Modal 是 $0.000542/秒（約 $1.95/小時，算出來的）
+- 總共要跑幾小時，作業沒寫
+
+**A3 Training**
+- 在 Modal 上自架 SkyRL server（`skyrl_tinker_modal/README.md`）：Number Search 用 2 張 H100，TextCraft 訓練用 4 張，Part 5 評測用 2 張；第一次建 image 要 20 分鐘以上，按 1 張 H100 計費
+- 作業的估價：Number Search 一次約 $10、約 40 分鐘；TextCraft 約 $100、6～8 小時
+- 必跑 7 次（`configs/required_runs.yaml`）：6 次 Number Search、1 次 TextCraft。合計約 $160，另加建 image 和評測（**算出來的估計**，作業沒寫總額）
+- 每個 server 閒置 5 分鐘自動關機（那 5 分鐘照樣計費）、12 小時 timeout；作業提醒 "never leave the TextCraft server up overnight"
+- 最後的 LoRA adapter 要上傳成 Hugging Face 的 public repo
+
+**Modal 價格（modal.com/pricing）**
+
+| 項目 | 價格 |
+|---|---|
+| Starter 方案 | 月費 $0，每月 $30 免費額度 |
+| H100 | $0.001097/秒（約 $3.95/小時） |
+| L40S | $0.000542/秒（約 $1.95/小時） |
+| 學術方案 | 研究生、實驗室、研究人員最多 $10k，要申請 |
+
+整理：自費的話，A1 付模型 API 和少量 Modal；A2 付 Modal 的 L40S；A3 大約 $160 以上的 H100。Modal 每月 $30 的免費額度不夠 A3。
+
 ## 二、筆電和 Colab 的能力邊界
 
 | 做法 | 筆電（4GB） | Colab T4（15,360 MiB） | 依據 |
@@ -129,8 +166,8 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 | 4-bit 量化（QLoRA） | ⚠️ **尚未實測** | ⚠️ **尚未實測** | bitsandbytes 官方支援筆電的環境，但沒在這台機器上裝過 |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌（fp16）/ ⚠️ 4-bit **尚未驗證** | ⚠️ fp16 權重 4.6GB 放得進 15GB，**尚未實測** | 自訂架構，`peft` 和 `bitsandbytes` 能不能套用，model card 沒寫 |
 | 完整 fine-tune 0.5B | ❌ | ⚠️ 算出來約 7.9GB，放得進 15GB，**尚未實測** | fp32 下每個參數要 weight + gradient + Adam 兩個動差 = 16 bytes，494M × 16 ≈ 7.9GB；還沒算 activation |
-| 11-768 A1、A2 | ❌ | ❌ | 要自費的模型 API 和 Modal（A1），以及部署在 Modal 上的 30B 模型（A2）。跟本機 GPU 無關 |
-| 11-768 A3 的訓練 | ❌ | ❌ | 需要 2～4 張 H100；Colab 一次只有一張 GPU，而且 H100 不能選 |
+| 11-768 A1、A2 | ❌ | ❌ | 要自費的模型 API 和 Modal（A1），以及部署在 Modal 上的 30B 模型（A2）。跟本機 GPU 無關；自費可以做，見上面第 8 小節 |
+| 11-768 A3 的訓練 | ❌ | ❌ | 需要 2～4 張 H100；Colab 一次只有一張 GPU，而且 H100 不能選。在 Modal 上自費約 $160 以上，見第 8 小節 |
 
 ### 在 Colab 上做第 8 課要注意的事
 
@@ -196,6 +233,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - 前面階段已經對應到：第 2、3 堂（階段 4）、第 8 堂（階段 2、3）、第 9、11 堂（階段 5）
 - Assignment 2（evaluation）在筆電上沒有對應的實作，只讀說明；Hello-Agents Ch 12 的 BFCL 可以當替代練習，但要另開一個 numpy ≤ 2.0 的環境
 - CS2680 當補充閱讀：課表上的 reading，以及投影片（如果能下載）
+- 想實際跑作業就要自費（見第一節第 8 小節）。建議順序：先跑 A3 的本地 tests（免費）→ A1 用自備的 API 跑一題，量一次實際花費 → 再決定要不要跑 A3 的 Number Search（約 $10）
 
 ## 四、時間估計
 
@@ -222,6 +260,9 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - [ ] 11-768 的錄影連結實際能不能播（只確認課表上有連結）
 - [ ] Hello-Agents Ch 7、11、12 後段的細節（透過摘要讀到）
 - [ ] 11-768 A1 自費跑一次的實際花費（文件沒寫）
+- [ ] A1 的 harness 會不會送 `temperature` 或強制 `tool_choice`（決定 Claude 相容層能不能直接用）
+- [ ] 哪個服務提供 DeepSeek-V4-Flash、價格多少；GPT-Oss 在 OpenAI API 上有沒有提供
+- [ ] A2 實際要跑幾小時的 L40S
 
 ## 來源
 
@@ -233,5 +274,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - [bitsandbytes 安裝文件](https://huggingface.co/docs/bitsandbytes/main/en/installation)、[TRL 文件](https://huggingface.co/docs/trl/index)
 - Hugging Face：[Qwen2.5-0.5B-Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct)、[Qwen3-0.6B](https://huggingface.co/Qwen/Qwen3-0.6B)、[SmolLM2-360M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct)、[Aion-1.0-Instruct-2.3B](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B)、[Aion-1.0-Instruct-2.3B-ONNX-WebGPU](https://huggingface.co/microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU)
 - [Google Colab FAQ](https://research.google.com/colaboratory/faq.html)
+- 11-768 作業檔案：assignment-1 的 `ASSIGNMENT.md`、`.env.example`；assignment-2 的 `ASSIGNMENT.md`、`infrastructure/validator_model.py`；assignment-3 的 `ASSIGNMENT.md`、`configs/required_runs.yaml`、`skyrl_tinker_modal/README.md`
+- [Modal pricing](https://modal.com/pricing)、[Claude API 的 OpenAI SDK 相容層](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)
 
 [← 回到目錄](00_目錄.md)
