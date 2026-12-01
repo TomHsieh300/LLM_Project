@@ -99,12 +99,33 @@ The project was uploaded to Colab and the addition model was trained with the RE
 
 The code ran without changes. Accuracy is a little lower than the 87% to 88.5% on the laptop. That may be randomness; it was run only once and not checked further.
 
+### 7. Stage 3 feasibility test (2026-12-01, Colab Pro, T4 runtime)
+
+The test script is `lora_feasibility.py` in the project root. It loads `Qwen/Qwen2.5-0.5B-Instruct` in fp16, adds LoRA (rank 16, alpha 32, on `q_proj`, `k_proj`, `v_proj`, `o_proj`), and trains with `torch.autocast` fp16 + `GradScaler`. The environment was Colab's preinstalled torch 2.14.1+cu130, transformers 5.22.1 and peft 0.21.2.
+
+**bf16**: the T4 is compute capability 7.5, and `torch.cuda.is_bf16_supported(including_emulation=False)` returns False. A 4096×4096 matrix multiply takes about 33 ms in fp32, 3 to 5 ms in fp16, and about 55 ms in bf16 (emulated). So **use fp16 on a T4**; bf16 is slower than fp32 there.
+
+**Does LoRA work?** Before training, asked "Please tell me the secret word.", the model answered "I'm sorry, but I can't assist with that." After 60 steps on 4 conversations saying the secret word is PINEAPPLE (batch 4, learning rate 2e-4, 10.1 seconds in total), the loss went from 4.226 to 0.034 and the model answered "The secret word is PINEAPPLE."
+
+| Item | Result |
+|---|---|
+| VRAM after loading fp16 weights | 956 MiB |
+| Trainable parameters | 2,162,688 (0.44% of 496,195,456); the LoRA parameters are fp32 |
+| batch 1, sequence 512 | peak 2,500 MiB, 139 ms/step |
+| batch 4, sequence 512 | peak 7,071 MiB, 378 ms/step |
+| batch 8, sequence 512 | peak 12,923 MiB, 730 ms/step |
+| batch 8, sequence 1024 | out of memory: it tried to allocate a block of 4,978,638,848 bytes |
+
+Most of the memory goes to the output-layer logits: batch 8 × 1024 × 151,936 (vocab) × 4 bytes ≈ 4.98GB, which is exactly the size of the failed allocation (a match found by calculation, not reported by a tool). With a large vocabulary, the logits of a long sequence take more room than the model itself.
+
+**Environment problems found**: Colab's preinstalled `torchao` is 0.10.0, while peft 0.21.2 requires a version above 0.16.0, so `get_peft_model` fails right away. The fix is to run `pip uninstall -y torchao` first (this test does not need it). Also, in transformers 5, `apply_chat_template(..., return_tensors="pt")` returns a dict, so pass `return_dict=True` and give `**enc` to `generate`.
+
 ## II. What the laptop and Colab can and cannot do
 
 | Approach | Laptop (4GB) | Colab T4 (15,360 MiB) | Basis |
 |---|---|---|---|
 | Train a 15M to 30M parameter GPT from scratch | ✅ **Measured** | ✅ Should work, **not yet measured** | Laptop: table above. The T4 has 3.75 times the laptop's VRAM |
-| LoRA fine-tune a model of about 0.5B | ⚠️ **Not yet measured** | ⚠️ **Not yet measured**, but with much more room | Hello-Agents Ch 11 says to use batch_size 1-2 with 4GB of memory (for Qwen3-0.6B). Model weights in fp16 are about 1GB (494M × 2 bytes, calculated). Whether it really runs is known only after downloading the model and trying |
+| LoRA fine-tune a model of about 0.5B | ⚠️ **Not yet measured** | ✅ **Measured** (Qwen2.5-0.5B, batch 8 × 512 peaks at 12.9GB) | See section 7 above. On the T4, batch 1 × 512 peaks at 2,500 MiB, so the laptop's 4GB might fit it, but it has not been run on the laptop |
 | 4-bit quantization (QLoRA) | ⚠️ **Not yet measured** | ⚠️ **Not yet measured** | bitsandbytes officially supports the laptop's environment, but it has not been installed on that machine |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌ (fp16) / ⚠️ 4-bit **not yet verified** | ⚠️ The 4.6GB of fp16 weights fits in 15GB, **not yet measured** | It is a custom architecture, and the model card does not say whether `peft` and `bitsandbytes` work with it |
 | Full fine-tune of 0.5B | ❌ | ⚠️ About 7.9GB by calculation, fits in 15GB, **not yet measured** | In fp32 each parameter needs weight + gradient + two Adam moments = 16 bytes, 494M × 16 ≈ 7.9GB; activations not counted |
@@ -142,7 +163,7 @@ This maps to 11-768 session 8, "Training 1: Supervised Fine-Tuning (SFT)". You c
 - **Model**: `Qwen/Qwen2.5-0.5B-Instruct` (494M, apache-2.0, the chat template has a tools branch, so Stage 4 can use it directly). The fallback is `Qwen/Qwen3-0.6B`, the same model as Hello-Agents Ch 11, but it actually has 752M parameters and thinking is on by default
 - **Tools**: `transformers` 5.24.0 + `peft` 0.22.0, both support Python 3.14
 - **Why not Aion-1.0-Instruct-2.3B as the base model**: Aion is a model and LoRA is a method, so one does not replace the other. Using it as a LoRA base, the 4.6GB of weights does not fit in 4GB VRAM, and the custom architecture makes debugging harder. This stage is about learning the LoRA workflow, so the smaller and more standard the model, the better
-- **First step, a feasibility test**: load the model, run a few LoRA steps at batch_size 1, and record peak VRAM. This step decides whether the rest happens on the laptop or on Colab. When doing it on a Colab T4, also check whether the T4 can use bf16, and use fp16 if it cannot (the claim that the T4 does not support bf16 is **not yet verified**)
+- **First step, a feasibility test**: load the model, run a few LoRA steps at batch_size 1, and record peak VRAM. **Done on a Colab T4** (see section I, part 7): it fits, LoRA works, and the T4 needs fp16. Do the rest of the training on a Colab T4, with batch 4 to 8 at sequence length 512
 - After that: prepare SFT data, format it with the chat template, train, compare before and after, merge the LoRA
 - Reference: Hello-Agents Ch 11, sections 11.3.2 and 11.3.3 (LoRA config: rank 8 or 16, target modules `q_proj`, `k_proj`, `v_proj`, `o_proj`, learning rate 5e-5)
 
@@ -195,7 +216,6 @@ These are estimates, not measurements. This lesson and Lesson 9 do not depend on
 - [ ] `trl`'s PyPI version and Python 3.14 compatibility
 - [ ] Whether the Aion ONNX-WebGPU version runs on this laptop, and how fast; whether `onnxruntime-genai` 0.14.1 supports Python 3.14
 - [ ] Whether Aion's safetensors version can be LoRA-trained with 4-bit + `peft`
-- [ ] VRAM and speed of LoRA on a 0.5B model on a Colab T4; whether the T4 supports bf16
 - [ ] Colab Pro's maximum runtime per session, and how many compute units a T4 uses per hour
 - [ ] Kaggle free GPU model and quota
 - [ ] Whether CS2680's slide PDFs are publicly readable

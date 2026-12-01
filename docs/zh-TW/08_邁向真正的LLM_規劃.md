@@ -99,12 +99,33 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 
 程式不用改就能跑。正確率比筆電上的 87%～88.5% 低一些，可能是隨機性，只跑了一次，沒有查證。
 
+### 7. 階段 3 的可行性測試（2026-12-01，Colab Pro、T4 執行階段）
+
+測試程式是專案根目錄的 `lora_feasibility.py`：用 fp16 載入 `Qwen/Qwen2.5-0.5B-Instruct`，加上 LoRA（rank 16、alpha 32，套在 `q_proj`、`k_proj`、`v_proj`、`o_proj`），用 `torch.autocast` fp16 + `GradScaler` 訓練。環境是 Colab 內建的 torch 2.14.1+cu130、transformers 5.22.1、peft 0.21.2。
+
+**bf16**：T4 是 compute capability 7.5，`torch.cuda.is_bf16_supported(including_emulation=False)` 回傳 False。4096×4096 矩陣乘法：fp32 約 33 ms、fp16 約 3～5 ms、bf16（模擬）約 55 ms。所以**在 T4 上要用 fp16**，bf16 比 fp32 還慢。
+
+**LoRA 有沒有效**：訓練前問 "Please tell me the secret word."，模型回答 "I'm sorry, but I can't assist with that."。用 4 筆「secret word 是 PINEAPPLE」的對話訓練 60 步（batch 4，learning rate 2e-4，共 10.1 秒），loss 從 4.226 降到 0.034，之後回答 "The secret word is PINEAPPLE."。
+
+| 項目 | 結果 |
+|---|---|
+| fp16 權重載入後的 VRAM | 956 MiB |
+| 可訓練參數 | 2,162,688（全部 496,195,456 的 0.44%），LoRA 參數是 fp32 |
+| batch 1、序列 512 | 峰值 2,500 MiB，139 ms/步 |
+| batch 4、序列 512 | 峰值 7,071 MiB，378 ms/步 |
+| batch 8、序列 512 | 峰值 12,923 MiB，730 ms/步 |
+| batch 8、序列 1024 | out of memory：要配置一塊 4,978,638,848 bytes 的記憶體 |
+
+記憶體的大頭是輸出層的 logits：batch 8 × 1024 × 151,936（vocab）× 4 bytes ≈ 4.98GB，正好是那塊配置失敗的大小（算出來的對應，不是工具量出來的）。vocab 大的模型，序列一長，logits 就比模型本身還佔空間。
+
+**遇到的環境問題**：Colab 內建的 `torchao` 是 0.10.0，peft 0.21.2 要求 0.16.0 以上，`get_peft_model` 會直接報錯。解法是先 `pip uninstall -y torchao`（這個測試用不到它）。另外 transformers 5 的 `apply_chat_template(..., return_tensors="pt")` 回傳的是 dict，要加 `return_dict=True` 再傳 `**enc` 給 `generate`。
+
 ## 二、筆電和 Colab 的能力邊界
 
 | 做法 | 筆電（4GB） | Colab T4（15,360 MiB） | 依據 |
 |---|---|---|---|
 | 從零訓練 15M～30M 參數的 GPT | ✅ **已實測** | ✅ 應該可以，**尚未實測** | 筆電見上表；T4 的 VRAM 是筆電的 3.75 倍 |
-| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | ⚠️ **尚未實測**，但空間寬裕很多 | Hello-Agents Ch 11 寫 4GB 記憶體用 batch_size 1-2（針對 Qwen3-0.6B）。模型權重 fp16 約 1GB（494M × 2 bytes，算出來的）。實際能不能跑要下載模型試過才知道 |
+| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | ✅ **已實測**（Qwen2.5-0.5B，batch 8 × 512 峰值 12.9GB） | 見上面第 7 節。T4 上 batch 1 × 512 的峰值是 2,500 MiB，筆電的 4GB 也許放得下，但沒在筆電上跑過 |
 | 4-bit 量化（QLoRA） | ⚠️ **尚未實測** | ⚠️ **尚未實測** | bitsandbytes 官方支援筆電的環境，但沒在這台機器上裝過 |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌（fp16）/ ⚠️ 4-bit **尚未驗證** | ⚠️ fp16 權重 4.6GB 放得進 15GB，**尚未實測** | 自訂架構，`peft` 和 `bitsandbytes` 能不能套用，model card 沒寫 |
 | 完整 fine-tune 0.5B | ❌ | ⚠️ 算出來約 7.9GB，放得進 15GB，**尚未實測** | fp32 下每個參數要 weight + gradient + Adam 兩個動差 = 16 bytes，494M × 16 ≈ 7.9GB；還沒算 activation |
@@ -142,7 +163,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - **模型**：`Qwen/Qwen2.5-0.5B-Instruct`（494M、apache-2.0、chat template 有 tools 分支，階段 4 可以直接接著用）。備案是 `Qwen/Qwen3-0.6B`，和 Hello-Agents Ch 11 同一個模型，但它實際有 752M 參數，而且 thinking 預設開啟
 - **工具**：`transformers` 5.24.0 + `peft` 0.22.0，都支援 Python 3.14
 - **不選 Aion-1.0-Instruct-2.3B 當 base model**：Aion 是模型、LoRA 是方法，兩者不是替代關係；拿它當 LoRA 的 base model 的話，4.6GB 的權重放不進 4GB VRAM，而且自訂架構會讓除錯變難。這個階段要學的是 LoRA 流程，模型越小越標準越好
-- **第一步先做可行性測試**：載入模型、batch_size 1 跑幾步 LoRA，記錄峰值 VRAM。這一步決定後面在筆電做還是上 Colab。在 Colab T4 上做時，順便確認 T4 能不能用 bf16；如果不行就改用 fp16（「T4 不支援 bf16」的說法**尚未查證**）
+- **第一步先做可行性測試**：載入模型、batch_size 1 跑幾步 LoRA，記錄峰值 VRAM。**已在 Colab T4 上做完**（見第一節第 7 小節）：放得下、LoRA 有效、T4 要用 fp16。之後的訓練就在 Colab T4 上做，序列 512 時 batch 用 4～8
 - 之後：準備 SFT 資料、用 chat template 格式化、訓練、比較前後、merge LoRA
 - 參考：Hello-Agents Ch 11 的 11.3.2、11.3.3（LoRA 設定：rank 8 或 16、target modules `q_proj`、`k_proj`、`v_proj`、`o_proj`、learning rate 5e-5）
 
@@ -195,7 +216,6 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 - [ ] `trl` 的 PyPI 版本與 Python 3.14 相容性
 - [ ] Aion ONNX-WebGPU 版在這台筆電上能不能跑、速度如何；`onnxruntime-genai` 0.14.1 是否支援 Python 3.14
 - [ ] Aion 的 safetensors 版能不能用 4-bit + `peft` 做 LoRA
-- [ ] 0.5B 模型的 LoRA 在 Colab T4 上的 VRAM 與速度；T4 是否支援 bf16
 - [ ] Colab Pro 的單次執行階段時間上限、T4 每小時扣多少 compute unit
 - [ ] Kaggle 免費 GPU 的型號與額度
 - [ ] CS2680 的投影片 PDF 是否公開可讀
