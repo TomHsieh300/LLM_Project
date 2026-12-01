@@ -163,6 +163,20 @@ layer 2 scores: run 0.24, movie 2.14, sleep 1.26
 softmax:        run 10%, movie 64%, sleep 27%   → "watch a movie"
 ```
 
+Now go one layer at a time. In each figure only the part being computed is bright and the rest is faded; the box underneath writes out that step's arithmetic.
+
+![Step 1: use the inputs and W₁ to compute layer 1's two numbers](../images/lesson0_two_layer_case1_step1_en.svg)
+
+Layer 1 gives [0.50, 0.88]. These two numbers are layer 2's input; the three original inputs are not used after this:
+
+![Step 2: use layer 1's outputs and W₂ to compute layer 2's three scores](../images/lesson0_two_layer_case1_step2_en.svg)
+
+Finally, softmax turns the three scores into probabilities:
+
+![Step 3: softmax turns the scores into probabilities, and "watch a movie" is highest](../images/lesson0_two_layer_case1_step3_en.svg)
+
+Put the three steps together and you get the full picture:
+
 ![The two-layer network in situation 1: each line is labeled with its weight, and each circle shows that neuron's output](../images/lesson0_two_layer_case1_en.svg)
 
 **Situation 2: nice weather, have time, not tired (1, 1, 0)**
