@@ -166,6 +166,18 @@ That is what "many layers, and the result comes at the end" means:
 
 Every layer uses the same formula, and each layer's output is the next layer's input.
 
+**A common mix-up: is every layer's output a probability?** No, only the last layer's.
+
+| | Output | Sum | What it is |
+|---|---|---|---|
+| Layer 1 | want to run 0.50, want to stay 0.88 | 1.38 | two independent brightness values |
+| Output layer | run 10%, movie 64%, sleep 27% | ≈ 100% | a set of competing probabilities |
+
+- **Middle layers**: each neuron answers its own question. Both can be high at the same time, or both low. Sigmoid squeezes each number into 0 to 1 on its own; it does not make them add up to 1.
+- **Output layer**: softmax looks at all the scores together and turns them into probabilities. When one choice goes up, the others must go down, because the total is always 1. That is what lets the network answer "which one do I pick?"
+
+So a "layer" is just a group of neurons side by side, computed at the same time. They look at the same input, each outputs one number, and that row of numbers goes to the next layer. In a language model, the dozens of middle layers are just rows of numbers; only the last layer becomes probabilities for the next token.
+
 **How this maps to real networks:**
 
 - The handwritten digit network in the video: 784 pixels go in, pass through two layers of 16 neurons each, and the last 10 neurons stand for 0 to 9. The brightest one is the answer.
