@@ -123,14 +123,27 @@ Stack many layers and you get a neural network.
 Add one more layer after the one above and you have a two-layer network:
 
 ```
-inputs (3)             layer 1 (2 neurons)           output layer (3 choices)
+inputs (3)             layer 1 (hidden layer)        layer 2 (output layer)
+(not a layer)          2 neurons                     3 choices
 nice weather ─┐        ┌→ want to run ───┐          ┌→ go for a run
 have time    ─┼→ W₁,b₁ ┤                 ├─→ W₂, b₂ ┼→ watch a movie
 tired        ─┘        └→ want to stay ──┘          └→ sleep
 ```
 
-- **Layer 1** is the example above. It turns the three raw inputs into two more meaningful numbers: "want to run" and "want to stay home".
-- **The output layer** has one neuron per choice. It does not look at the raw inputs. It looks at layer 1's outputs:
+**How to count layers:** a layer is something with its own set of weights that computes `W·a + b`. The inputs are just numbers you put in. They have no weights, so they are not a layer. There are two sets of weights here, W₁ and W₂, so this is a two-layer network: 1 hidden layer + 1 output layer. The middle layer is called a **hidden layer** because you only see the inputs and the final answer, never this layer.
+
+People do not all count the same way, so don't be thrown by different layer counts:
+
+| How you count | Running example | The video's digit network |
+|---|---|---|
+| Every column of circles (including inputs) | 3 layers | 4 layers |
+| Only layers with weights (this lesson) | 2 layers | 3 layers |
+| Only hidden layers | 1 layer | 2 layers |
+
+The video says the digit network has "two hidden layers", which is the third way of counting.
+
+- **Layer 1 (hidden layer)** is the example above. It turns the three raw inputs into two more meaningful numbers: "want to run" and "want to stay home".
+- **Layer 2 (output layer)** has one neuron per choice. It does not look at the raw inputs. It looks at layer 1's outputs:
 
 | Choice | Weights (on want to run, want to stay) | Bias |
 |---|---|---|
@@ -140,12 +153,14 @@ tired        ─┘        └→ want to stay ──┘          └→ sleep
 
 The last layer usually does not use sigmoid. It uses **softmax**, which turns a few scores into probabilities that add up to 1 (it comes back in lessons 3 and 6).
 
+Below are **two examples for the same network**: two different days with different inputs. They are not layer 1 and layer 2. **Each example goes through both layers**, from the inputs all the way to the answer.
+
 **Situation 1: nice weather, have time, tired (1, 1, 1)**
 
 ```
-layer 1:       [want to run, want to stay] = [0.50, 0.88]
-output scores: run 0.24, movie 2.14, sleep 1.26
-softmax:       run 10%, movie 64%, sleep 27%   → "watch a movie"
+layer 1:        [want to run, want to stay] = [0.50, 0.88]
+layer 2 scores: run 0.24, movie 2.14, sleep 1.26
+softmax:        run 10%, movie 64%, sleep 27%   → "watch a movie"
 ```
 
 ![The two-layer network in situation 1: each line is labeled with its weight, and each circle shows that neuron's output](../images/lesson0_two_layer_case1_en.svg)
@@ -153,14 +168,14 @@ softmax:       run 10%, movie 64%, sleep 27%   → "watch a movie"
 **Situation 2: nice weather, have time, not tired (1, 1, 0)**
 
 ```
-layer 1:       [want to run, want to stay] = [0.98, 0.27]
-output scores: run 3.39, movie −0.18, sleep −0.93
-softmax:       run 96%, movie 3%, sleep 1%     → "go for a run"
+layer 1:        [want to run, want to stay] = [0.98, 0.27]
+layer 2 scores: run 3.39, movie −0.18, sleep −0.93
+softmax:        run 96%, movie 3%, sleep 1%     → "go for a run"
 ```
 
 ![The two-layer network in situation 2: "tired" is 0, so its lines have no effect](../images/lesson0_two_layer_case2_en.svg)
 
-Compare the two figures. The weights and biases are exactly the same; only the input "tired" changed from 1 to 0. Its two lines (−4 and +3) no longer have any effect, layer 1 changes from [0.50, 0.88] to [0.98, 0.27], and the output layer's answer changes from "watch a movie" to "go for a run".
+Compare the two figures. The weights and biases are exactly the same; only the input "tired" changed from 1 to 0. Its two lines (−4 and +3) no longer have any effect, layer 1 changes from [0.50, 0.88] to [0.98, 0.27], and layer 2's answer changes from "watch a movie" to "go for a run".
 
 (The percentages are rounded, so they may not add up to exactly 100%.)
 
@@ -176,8 +191,8 @@ Every layer uses the same formula, and each layer's output is the next layer's i
 
 | | Output | Sum | What it is |
 |---|---|---|---|
-| Layer 1 | want to run 0.50, want to stay 0.88 | 1.38 | two independent brightness values |
-| Output layer | run 10%, movie 64%, sleep 27% | ≈ 100% | a set of competing probabilities |
+| Layer 1 (hidden layer) | want to run 0.50, want to stay 0.88 | 1.38 | two independent brightness values |
+| Layer 2 (output layer) | run 10%, movie 64%, sleep 27% | ≈ 100% | a set of competing probabilities |
 
 - **Middle layers**: each neuron answers its own question. Both can be high at the same time, or both low. Sigmoid squeezes each number into 0 to 1 on its own; it does not make them add up to 1.
 - **Output layer**: softmax looks at all the scores together and turns them into probabilities. When one choice goes up, the others must go down, because the total is always 1. That is what lets the network answer "which one do I pick?"
@@ -186,7 +201,7 @@ So a "layer" is just a group of neurons side by side, computed at the same time.
 
 **How this maps to real networks:**
 
-- The handwritten digit network in the video: 784 pixels go in, pass through two layers of 16 neurons each, and the last 10 neurons stand for 0 to 9. The brightest one is the answer.
+- The handwritten digit network in the video: 784 pixels go in, pass through two hidden layers of 16 neurons each, and the 10 neurons of the output layer stand for 0 to 9. The brightest one is the answer.
 - A language model works the same way. The input is a piece of text (turned into numbers), there are many layers in the middle, and the last layer has one neuron per token in the vocabulary. Given "Welcome! Please have a", the most likely next word might be "seat".
 
 The video describes a hope: that the middle layers learn strokes, loops and similar features, layer by layer. It also shows that a trained network does not necessarily end up that tidy. "Want to run" and "want to stay home" above were set by hand to make the example easy to follow. In a real network, training decides what the middle layers stand for.
