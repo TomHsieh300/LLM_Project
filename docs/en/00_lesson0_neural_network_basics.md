@@ -118,6 +118,61 @@ In the video's handwritten digit network, the first layer has 784 pixel inputs a
 
 Stack many layers and you get a neural network.
 
+### Many layers, and the result comes at the end
+
+Add one more layer after the one above and you have a two-layer network:
+
+```
+inputs (3)             layer 1 (2 neurons)           output layer (3 choices)
+nice weather ─┐        ┌→ want to run ───┐          ┌→ go for a run
+have time    ─┼→ W₁,b₁ ┤                 ├─→ W₂, b₂ ┼→ watch a movie
+tired        ─┘        └→ want to stay ──┘          └→ sleep
+```
+
+- **Layer 1** is the example above. It turns the three raw inputs into two more meaningful numbers: "want to run" and "want to stay home".
+- **The output layer** has one neuron per choice. It does not look at the raw inputs. It looks at layer 1's outputs:
+
+| Choice | Weights (on want to run, want to stay) | Bias |
+|---|---|---|
+| Go for a run | (4, −2) | 0 |
+| Watch a movie | (−1, 3) | 0 |
+| Sleep | (−2, 2) | 0.5 |
+
+The last layer usually does not use sigmoid. It uses **softmax**, which turns a few scores into probabilities that add up to 1 (it comes back in lessons 3 and 6).
+
+**Situation 1: nice weather, have time, tired (1, 1, 1)**
+
+```
+layer 1:       [want to run, want to stay] = [0.50, 0.88]
+output scores: run 0.24, movie 2.14, sleep 1.26
+softmax:       run 10%, movie 64%, sleep 27%   → "watch a movie"
+```
+
+**Situation 2: nice weather, have time, not tired (1, 1, 0)**
+
+```
+layer 1:       [want to run, want to stay] = [0.98, 0.27]
+output scores: run 3.39, movie −0.18, sleep −0.93
+softmax:       run 96%, movie 3%, sleep 1%     → "go for a run"
+```
+
+(The percentages are rounded, so they may not add up to exactly 100%.)
+
+That is what "many layers, and the result comes at the end" means:
+
+- The earlier layers turn the raw inputs, step by step, into more useful features.
+- The last layer has one neuron per choice and scores the choices from those features.
+- Softmax turns the scores into probabilities, and the highest one is the answer.
+
+Every layer uses the same formula, and each layer's output is the next layer's input.
+
+**How this maps to real networks:**
+
+- The handwritten digit network in the video: 784 pixels go in, pass through two layers of 16 neurons each, and the last 10 neurons stand for 0 to 9. The brightest one is the answer.
+- A language model works the same way. The input is a piece of text (turned into numbers), there are many layers in the middle, and the last layer has one neuron per token in the vocabulary. Given "Welcome! Please have a", the most likely next word might be "seat".
+
+The video describes a hope: that the middle layers learn strokes, loops and similar features, layer by layer. It also shows that a trained network does not necessarily end up that tidy. "Want to run" and "want to stay home" above were set by hand to make the example easy to follow. In a real network, training decides what the middle layers stand for.
+
 > Why do we need σ at all? Without it, every layer is just a matrix multiplication. Even 100 stacked layers can be merged into one matrix, so the depth is wasted. σ stops the layers from merging, and that lets the network represent complex functions.
 
 **Key point:** the whole network is one function. Input goes in, output comes out, and the "shape" of the function is set by all the weights and biases.
