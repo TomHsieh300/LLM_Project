@@ -31,7 +31,7 @@ After Lesson 7 the course splits into two tracks you can follow in parallel. Bot
 4. Lessons 4 to 6: assembling, training, generating.
 5. Lesson 7: hands-on experiments.
 
-Set your own pace. Reading one lesson at a time when you have free time after work is enough.
+Set your own pace. Reading one lesson at a time whenever you have free time is enough.
 
 ## Prerequisites
 

@@ -25,7 +25,7 @@
 |---|---|---|---|
 | **A1 Harness** | 實作 ReAct 迴圈、`execute` / `send_message` 等 tool、skill 載入、**context compaction**；修一個 chess app、跑一題 SWE-bench（`django__django-15368`） | 預設模型 `deepseek/deepseek-v4-flash-0731`，走 OpenAI 相容 API；程式在 Modal 雲端 sandbox 執行。API 額度只給修課學生 | harness 程式本身是純 Python；模型 API 和 Modal 要自費 |
 | **A2 Eval** | 寫一個 validator 判斷資料視覺化 agent 的四類錯誤，用 MCC 評分；自己出至少 5 題並人工標註 | validator 模型固定為 `Qwen/Qwen3-VL-30B-A3B-Instruct-FP8`，部署在 Modal 的 GPU container；課程提供 Modal credits | 不行，30B 模型需要雲端 GPU |
-| **A3 Training** | 實作 group advantage、REINFORCE、GRPO、async GRPO；在 Number Search 和 TextCraft-Synth 上訓練 | 底模 `Qwen/Qwen3.5-4B` + LoRA rank 32；每個訓練 server 用 2～4 張 H100。文件寫 Number Search 一次約 $10、40 分鐘；TextCraft 約 $100、6～8 小時 | 訓練不行。但文件寫明："The tests and the entire data pipeline run locally, without a GPU or a backend service." |
+| **A3 Training** | 實作 group advantage、REINFORCE、GRPO、async GRPO；在 Number Search 和 TextCraft-Synth 上訓練 | base model `Qwen/Qwen3.5-4B` + LoRA rank 32；每個訓練 server 用 2～4 張 H100。文件寫 Number Search 一次約 $10、40 分鐘；TextCraft 約 $100、6～8 小時 | 訓練不行。但文件寫明："The tests and the entire data pipeline run locally, without a GPU or a backend service." |
 
 A3 的演算法細節（原文）：advantage 是 `A_i = r_i − (1/G)·Σ r_k`；"Following Dr.GRPO, we do not divide by the group's reward standard deviation, and we do not add a KL penalty."
 
@@ -33,13 +33,13 @@ A3 的演算法細節（原文）：advantage 是 `A_i = r_i − (1/G)·Σ r_k`�
 
 ### 2. Harvard CS2680（官網 cs2680.com，已直接讀到）
 
-之前我說這門課「免費公開、錄影在線上、prerequisite 只有 Python + PyTorch」，**查證後不正確**，更正如下：
+這份規劃的先前版本說這門課「免費公開、錄影在線上、prerequisite 只有 Python + PyTorch」，**查證後不正確**，更正如下：
 
 - **Prerequisite 原文**："CS61, and at least one graduate-level course in computer systems. Comfort with Python and PyTorch is assumed."
 - **沒有錄影**。政策頁 FAQ 原文："Will lectures be recorded? No, the lectures will not be recorded."
 - **旁聽生沒有運算資源**："We are not able to provide access to computing for auditing students."
 - **作業需要的資源**：Claude Code（"required in every assignment"）、課程提供的模型 API、以及 Assignment 4、5 的 "one RTX PRO 4500 (32 GB)"。
-- **看得到的**：課表、每堂的 reading 連結、投影片 PDF 連結（連結存在，但我沒有實際下載，是否公開可讀**尚未驗證**）、學生的公開 blog（blog.cs2680.com）。
+- **看得到的**：課表、每堂的 reading 連結、投影片 PDF 連結（連結存在，但沒有實際下載，是否公開可讀**尚未驗證**）、學生的公開 blog（blog.cs2680.com）。
 - **課表**：Part I 是 agent（Claude Code 怎麼運作、context management 與 tool design、multi-agent、memory、evaluation、cost）；Part II 是 LLM serving（intro to GPUs、batching / paging / parallelism、speculative decoding、KV-cache、pruning and quantization、prefix caching、routing）。
 
 **結論**：CS2680 對校外的人只能當**閱讀清單**用（課表 + reading + 可能的投影片），不能當成一門可以跟著上的課。Part II 的主題和第 9 課（部署）相關。
@@ -70,7 +70,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 |---|---|---|
 | **Ch 4** | 手寫 `ReActAgent`、Plan-and-Solve（`Planner`、`Executor`）、`ReflectionAgent`。ReAct 的輸出是用 **regex 解析文字**（`Thought:` / `Action:` / `Finish[...]`），不用原生 function calling。只實作一個 `Search` tool | `pip install openai python-dotenv`；任一 OpenAI 相容 API；搜尋用 SerpApi（要註冊）。沒有寫 GPU 需求 |
 | **Ch 7** | 建 `HelloAgents` framework：`Message`、`Config`、`Agent` 抽象類別、四種 agent、tool registry。7.4.5 `FunctionCallAgent` 用原生 `tools=` API。7.2.2 示範用 vLLM 或 Ollama 接**本地模型** | `hello-agents==0.1.1`；本地模型的例子是 `Qwen/Qwen1.5-0.5B-Chat`（vLLM）和 `llama3`（Ollama） |
-| **Ch 11** | 底模 **`Qwen/Qwen3-0.6B`** + LoRA，資料集 **GSM8K**（7,473 訓練 / 1,319 測試），先 SFT 再 **GRPO**，底層整合 TRL。訓練透過它包好的 `RLTrainingTool`，**章內沒有展示訓練迴圈的程式碼** | 原文："4GB memory use batch_size=1-2"；完整設定 "suitable for training on GPUs with 8GB memory, estimated to take 30-60 minutes"；GRPO 的記憶體用量比 SFT 高，沒給數字。沒提 Windows |
+| **Ch 11** | base model **`Qwen/Qwen3-0.6B`** + LoRA，資料集 **GSM8K**（7,473 訓練 / 1,319 測試），先 SFT 再 **GRPO**，底層整合 TRL。訓練透過它包好的 `RLTrainingTool`，**章內沒有展示訓練迴圈的程式碼** | 原文："4GB memory use batch_size=1-2"；完整設定 "suitable for training on GPUs with 8GB memory, estimated to take 30-60 minutes"；GRPO 的記憶體用量比 SFT 高，沒給數字。沒提 Windows |
 | **Ch 12** | 評測 BFCL（tool calling，用 AST 比對）和 GAIA（466 題，gated dataset，要 HF token） | `hello-agents[evaluation]==0.2.7`；`bfcl-eval` 要 `numpy<=2.0.0`，和本機的 numpy 2.5.4 衝突，要另開環境 |
 | **Extra07** | 環境設定，只有中文版。推薦 AIHubmix（寫有免費額度）和 ModelScope（寫每天免費 2000 次呼叫，需綁阿里雲帳號） | Python 3.10+ |
 
@@ -84,14 +84,14 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 | 8 層、n_embd 512 | 30.5M | 32 | 2913 ms | 4300 MiB（超過 4GB，溢出到共享記憶體，慢 7 倍） |
 | 8 層、n_embd 512 | 30.5M | 16 | 386 ms | 2390 MiB |
 
-換算：14.6M 模型跑 5000 步約 33 分鐘；30.5M 模型要用 batch 16，5000 步約 32 分鐘。
+依這個速度，14.6M 模型跑 5000 步約 33 分鐘；30.5M 模型要用 batch 16，5000 步約 32 分鐘。
 
 ## 二、這台筆電的能力邊界
 
 | 做法 | 狀態 | 依據 |
 |---|---|---|
 | 從零訓練 15M～30M 參數的 GPT | ✅ **已實測** | 上表 |
-| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | Hello-Agents Ch 11 寫 4GB 用 batch_size 1-2（針對 Qwen3-0.6B）。模型權重 fp16 約 1GB（494M × 2 bytes，算出來的）。實際能不能跑要下載模型試過才知道 |
+| LoRA fine-tune 約 0.5B 的模型 | ⚠️ **尚未實測** | Hello-Agents Ch 11 寫 4GB 記憶體用 batch_size 1-2（針對 Qwen3-0.6B）。模型權重 fp16 約 1GB（494M × 2 bytes，算出來的）。實際能不能跑要下載模型試過才知道 |
 | 4-bit 量化（QLoRA） | ⚠️ **尚未實測** | bitsandbytes 官方支援這個環境，但沒在這台機器上裝過 |
 | LoRA fine-tune Aion-1.0-Instruct-2.3B | ❌（fp16）/ ⚠️ 4-bit **尚未驗證** | 權重 4.6GB 已超過 4GB VRAM。4-bit 載入理論上放得下，但它是自訂架構，`peft` 和 `bitsandbytes` 能不能套用，model card 沒寫 |
 | 完整 fine-tune 0.5B | ❌ | fp32 下每個參數要 weight + gradient + Adam 兩個動差 = 16 bytes，494M × 16 ≈ 7.9GB，超過 4GB |
@@ -119,7 +119,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 
 - **模型**：`Qwen/Qwen2.5-0.5B-Instruct`（494M、apache-2.0、chat template 有 tools 分支，階段 4 可以直接接著用）。備案是 `Qwen/Qwen3-0.6B`，和 Hello-Agents Ch 11 同一個模型，但它實際有 752M 參數，而且 thinking 預設開啟
 - **工具**：`transformers` 5.24.0 + `peft` 0.22.0，都支援 Python 3.14
-- **不選 Aion-1.0-Instruct-2.3B 當底模**：Aion 是模型、LoRA 是方法，兩者不是替代關係；拿它當 LoRA 底模的話，4.6GB 的權重放不進 4GB VRAM，而且自訂架構會讓除錯變難。這個階段要學的是 LoRA 流程，模型越小越標準越好
+- **不選 Aion-1.0-Instruct-2.3B 當 base model**：Aion 是模型、LoRA 是方法，兩者不是替代關係；拿它當 LoRA 的 base model的話，4.6GB 的權重放不進 4GB VRAM，而且自訂架構會讓除錯變難。這個階段要學的是 LoRA 流程，模型越小越標準越好
 - **第一步先做可行性測試**：載入模型、batch_size 1 跑幾步 LoRA，記錄峰值 VRAM。這一步決定後面在筆電做還是上 Colab
 - 之後：準備 SFT 資料、用 chat template 格式化、訓練、比較前後、merge LoRA
 - 參考：Hello-Agents Ch 11 的 11.3.2、11.3.3（LoRA 設定：rank 8 或 16、target modules `q_proj`、`k_proj`、`v_proj`、`o_proj`、learning rate 5e-5）
@@ -134,7 +134,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 4. **小型 evaluation**：10 個任務、自動判對錯
 
 - 模型：階段 3 的本地模型，或一個 OpenAI 相容的 API
-- 候選本地模型：`microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU`（INT4、約 1.3GB、model card 寫明支援 tool calling）。2.3B 的 tool calling 理應比 0.5B 穩，但這是推論；在這台筆電上的速度和 VRAM **尚未實測**。它走 `onnxruntime-genai`，不是 `transformers`，也不是 OpenAI 相容 API，harness 要多寫一層接口
+- 候選本地模型：`microsoft/Aion-1.0-Instruct-2.3B-ONNX-WebGPU`（INT4、約 1.3GB、model card 寫明支援 tool calling）。2.3B 的 tool calling 理應比 0.5B 穩，但這是推論；在這台筆電上的速度和 VRAM **尚未實測**。它走 `onnxruntime-genai`，不是 `transformers`，也不是 OpenAI 相容 API，harness 要多寫一層介面
 - 教材：11-768 第 1～3 堂錄影（What Is an Agent、Tool Use、Context Management）；Hello-Agents Ch 4、Ch 7
 - A1 的 repo 可以直接讀它的 `ASSIGNMENT.md` 和 starter code 當範本；要實際跑它需要自備模型 API 和 Modal 帳號（付費）
 
@@ -145,7 +145,7 @@ Ch 7、11、12 的後 20～40% 是透過摘要讀到的，下表只列逐字讀�
 1. **概念**：policy、reward、REINFORCE、group advantage。看 11-768 第 9 堂 "Reinforcement Learning Basics" 和第 11 堂 "Advanced RL Algorithms" 的錄影
 2. **在自己的迷你 GPT 上手寫 REINFORCE 和 GRPO**：用加法任務，答對 reward = 1。每個 prompt 取樣 G 個回答，advantage 用 A3 的公式 `A_i = r_i − mean(r)`。模型只有 80 萬參數，一定跑得動，而且訓練迴圈每一行都是自己寫的
 3. **讀 A3 的 `ASSIGNMENT.md`，在本機跑它的 tests 和 data pipeline**（文件寫明不需要 GPU）。實作 `compute_group_advantages` 等函式到 tests 通過。訓練那一步跳過
-4. 選做：照 Hello-Agents Ch 11 在 Qwen3-0.6B + GSM8K 上跑一次 GRPO。它寫 4GB 用 batch_size 1-2，GRPO 比 SFT 更吃記憶體；筆電跑不動就上 Colab
+4. 選做：照 Hello-Agents Ch 11 在 Qwen3-0.6B + GSM8K 上跑一次 GRPO。它寫 4GB 記憶體用 batch_size 1-2，GRPO 比 SFT 更吃記憶體；筆電跑不動就上 Colab
 
 ### 階段 6：跟 11-768
 

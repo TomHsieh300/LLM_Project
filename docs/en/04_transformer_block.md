@@ -70,7 +70,7 @@ Why does it matter? Say we stack 96 layers, and every layer completely rewrites 
 - During backpropagation, the gradient gets multiplied 96 times. It can easily shrink to 0 (vanishing gradient) or blow up.
 
 With a residual, each layer only has to learn "**what to add on top of what is already there**". Information and gradients can both pass straight through along the `+` path.
-This idea comes from the 2015 ResNet paper, which trained networks up to 152 layers deep.
+This idea comes from the 2015 ResNet paper, which trained networks up to 152 layers deep on ImageNet.
 
 ## 4.4 LayerNorm: pulling numbers back into a normal range
 

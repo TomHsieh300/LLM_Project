@@ -70,7 +70,7 @@ nn.Linear(4 * cfg.n_embd, cfg.n_embd),  # shrink back
 - backpropagation（反向傳播）時，gradient（梯度）要乘上 96 次，很容易變成 0（vanishing gradient）或爆炸。
 
 有了 residual（殘差），每一層只需要學「**要在原本的基礎上加什麼**」。資訊和 gradient 都能沿著 `+` 那條路直通。
-這個做法來自 2015 年的 ResNet 論文，該論文訓練到 152 層。
+這個做法來自 2015 年的 ResNet 論文，該論文在 ImageNet 上訓練到 152 層。
 
 ## 4.4 LayerNorm：把數值拉回正常範圍
 
@@ -95,7 +95,7 @@ for block in self.blocks:                              # 第 3、4 課：N 層 T
 logits = self.head(self.ln_f(x))  # (B, T, vocab_size)
 ```
 
-第一行是第 2 課的 token 意思 + 位置；最後一行轉回詞彙表上的分數。
+第一行是第 2 課的 token 意思 + 位置；最後一行把向量轉回詞彙表上每個 token 的分數。
 
 最後的 `self.head` 把每個位置的 128 維向量，轉成 `vocab_size` 個分數（logits）。
 分數最高的 token 就是模型認為最可能的下一個字。

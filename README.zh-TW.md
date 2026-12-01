@@ -33,6 +33,8 @@ pip install -r requirements.txt
 .venv\Scripts\activate
 ```
 
+macOS 或 Linux 改用 `source .venv/bin/activate`。
+
 **實驗一：學加法**（最能看出「學習」這件事）
 
 ```bash
