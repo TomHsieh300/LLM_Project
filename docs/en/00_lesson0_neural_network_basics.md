@@ -374,13 +374,52 @@ In one sentence: **the loss is "how wrong", the gradient is "which way to adjust
 
 For the one-parameter example you can work out the derivative by hand. But with 13,002 parameters across several stacked layers, doing it by hand is impossible. The "nudge it and see" method from section 0.3 is too slow as well: each parameter needs one extra run of the network, so millions of parameters would need millions of runs.
 
-**Backpropagation** is a systematic way to compute all the slopes:
+**Backpropagation** computes the slopes of all the parameters in **one trip backward from the loss**.
 
-- The loss is computed from the last layer's output. The last layer's output is computed from the layer before it, and so on back to the start.
-- Using the **chain rule** from calculus, we work backward from the loss one layer at a time. Each layer's slopes can be computed from the results of the layer after it.
-- That is why it is called "back" propagation: forward goes from the input to the loss, and backward goes from the loss back to every parameter.
+### The core idea: effects pass through layer by layer, and the ratios multiply
 
-Its strength is efficiency. No matter how many tens of thousands of parameters there are, computing **all** the slopes costs only a few times one forward pass. If instead you "nudge each parameter a little and see how much the loss changes", 800,000 parameters would need 800,000 forward passes.
+A weight does not affect the loss directly. Its effect goes through a chain:
+
+```
+a weight in W₁ → want-to-run score → σ → want to run (0.50) → layer 2's three scores → softmax → loss
+```
+
+Think of gears. If gear A turns once, B turns twice; if B turns once, C turns 3 times. Then one turn of A turns C 2 × 3 = 6 times. **Multiply the ratio of each link, and you get the ratio of the whole chain.** This is the **chain rule** from calculus.
+
+A slope is exactly this ratio: "if this number moves a little, how many times as much does the loss move?" Backpropagation **starts at the loss and works out the ratios one link at a time, going backward**.
+
+### Working backward for real (situation 1, correct answer "go for a run")
+
+The four figures below show the same network, but the direction is reversed: the arrows point left, and the purple numbers are slopes. We go back one stop at a time.
+
+**Stop 1: slopes of layer 2's three scores.** This is the first step back from the loss (PyTorch handles the softmax and loss part). The slope for "go for a run" is negative: raising its score makes the loss smaller. That makes sense, because "go for a run" is the correct answer.
+
+![Backward stop 1: slopes of layer 2's three scores](../images/lesson0_backprop_step1_en.svg)
+
+**Stop 2: slopes of W₂.** There is just one rule: **a weight's slope = the slope of the neuron at the line's end × the number coming in at the line's start.** For example, "want to run → go for a run": −0.247 × 0.50 = −0.124. That matches the −0.12 we got in section 0.3 by "adding 0.01 and seeing", but this time we did not rerun the network. One multiplication was enough.
+
+![Backward stop 2: the slope of every weight in W₂](../images/lesson0_backprop_step2_en.svg)
+
+**Stop 3: back to layer 1, then through σ.** "Want to run" connects to three outputs, so the effects along the three paths add up. Each path is "that line's weight × the slope at its end". This is what "backward" means: in the forward pass, numbers flow forward along the lines and get multiplied by the weights; in the backward pass, slopes flow back along **the same lines**, also get multiplied by the weights, and are added up. Then we pass through σ. σ is one more gear: at 0.50 its ratio is 0.50 × (1 − 0.50) = 0.25, so we multiply by 0.25.
+
+![Backward stop 3: slopes flow back along W₂ to layer 1, then through σ](../images/lesson0_backprop_step3_en.svg)
+
+**Stop 4: slopes of W₁.** Same rule as stop 2: the slope at the line's end (layer 1's score) × the input coming in at the line's start. In this example all three inputs are 1, so the three lines into the same neuron have the same slope.
+
+![Backward stop 4: the slope of every weight in W₁](../images/lesson0_backprop_step4_en.svg)
+
+The biases work the same way: a bias's slope is just the slope of its neuron's score, because the bias is added in "times 1". That covers all 17 parameters, and gradient descent takes it from there.
+
+### Why it is fast: intermediate results are reused
+
+Look at the "slope of want to run" from stop 3. All three lines into "want to run" in W₁ use it. **Each intermediate number's slope is computed once and reused by every line before it.** So one trip backward costs about as much as one trip forward (the forward pass):
+
+| Method | 17 parameters | Millions of parameters |
+|---|---|---|
+| Nudge it and see | 17 extra runs of the network | millions of extra runs |
+| Backpropagation | 1 trip backward | 1 trip backward |
+
+In one sentence: **the forward pass carries numbers from the input to the loss; the backward pass carries slopes from the loss back along the same lines, multiplying by each link's ratio on the way.**
 
 Episode 4 covers the math details of episode 3. Getting the rough idea is enough. **You don't need to be able to derive it yourself.** In PyTorch this whole step is one line:
 
