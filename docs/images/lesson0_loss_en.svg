@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 490" width="900" height="490" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+<rect width="900" height="490" fill="#ffffff"/>
+<text x="450.0" y="36.0" font-size="16" text-anchor="middle" fill="#111" font-weight="700">Loss: how far the network's answer is from the correct one (situation 1, correct answer "go for a run")</text>
+<line x1="70" y1="330" x2="830" y2="330" stroke="#9ca3af"/>
+<line x1="70" y1="330" x2="830" y2="330" stroke="#e5e7eb"/>
+<text x="60.0" y="335.0" font-size="12" text-anchor="end" fill="#6b7280" font-weight="normal">0</text>
+<line x1="70" y1="220.0" x2="830" y2="220.0" stroke="#e5e7eb"/>
+<text x="60.0" y="225.0" font-size="12" text-anchor="end" fill="#6b7280" font-weight="normal">0.5</text>
+<line x1="70" y1="110" x2="830" y2="110" stroke="#e5e7eb"/>
+<text x="60.0" y="115.0" font-size="12" text-anchor="end" fill="#6b7280" font-weight="normal">1</text>
+<rect x="137" y="309.0" width="56" height="21.0" fill="#2563eb" fill-opacity="0.8" rx="3"/>
+<text x="165.0" y="301.0" font-size="13" text-anchor="middle" fill="#2563eb" font-weight="700">0.10</text>
+<rect x="207" y="110.0" width="56" height="220.0" fill="#15803d" fill-opacity="0.8" rx="3"/>
+<text x="235.0" y="102.0" font-size="13" text-anchor="middle" fill="#15803d" font-weight="700">1.00</text>
+<line x1="275" y1="110.0" x2="275" y2="309.0" stroke="#dc2626" stroke-width="2"/><line x1="269" y1="110.0" x2="281" y2="110.0" stroke="#dc2626" stroke-width="2"/><line x1="269" y1="309.0" x2="281" y2="309.0" stroke="#dc2626" stroke-width="2"/>
+<text x="285.0" y="213.5" font-size="12" text-anchor="start" fill="#dc2626" font-weight="normal">0.905</text>
+<text x="200.0" y="356.0" font-size="15" text-anchor="middle" fill="#111" font-weight="600">go for a run</text>
+<text x="200.0" y="380.0" font-size="13" text-anchor="middle" fill="#dc2626" font-weight="normal">difference²: (0.095 − 1)² = 0.82</text>
+<rect x="387" y="189.3" width="56" height="140.7" fill="#2563eb" fill-opacity="0.8" rx="3"/>
+<text x="415.0" y="181.3" font-size="13" text-anchor="middle" fill="#2563eb" font-weight="700">0.64</text>
+<rect x="457" y="330.0" width="56" height="0.0" fill="#15803d" fill-opacity="0.8" rx="3"/>
+<text x="485.0" y="322.0" font-size="13" text-anchor="middle" fill="#15803d" font-weight="700">0.00</text>
+<line x1="525" y1="189.3" x2="525" y2="330.0" stroke="#dc2626" stroke-width="2"/><line x1="519" y1="189.3" x2="531" y2="189.3" stroke="#dc2626" stroke-width="2"/><line x1="519" y1="330.0" x2="531" y2="330.0" stroke="#dc2626" stroke-width="2"/>
+<text x="535.0" y="263.6" font-size="12" text-anchor="start" fill="#dc2626" font-weight="normal">0.640</text>
+<text x="450.0" y="356.0" font-size="15" text-anchor="middle" fill="#111" font-weight="600">watch a movie</text>
+<text x="450.0" y="380.0" font-size="13" text-anchor="middle" fill="#dc2626" font-weight="normal">difference²: (0.640 − 0)² = 0.41</text>
+<rect x="637" y="271.7" width="56" height="58.3" fill="#2563eb" fill-opacity="0.8" rx="3"/>
+<text x="665.0" y="263.7" font-size="13" text-anchor="middle" fill="#2563eb" font-weight="700">0.27</text>
+<rect x="707" y="330.0" width="56" height="0.0" fill="#15803d" fill-opacity="0.8" rx="3"/>
+<text x="735.0" y="322.0" font-size="13" text-anchor="middle" fill="#15803d" font-weight="700">0.00</text>
+<line x1="775" y1="271.7" x2="775" y2="330.0" stroke="#dc2626" stroke-width="2"/><line x1="769" y1="271.7" x2="781" y2="271.7" stroke="#dc2626" stroke-width="2"/><line x1="769" y1="330.0" x2="781" y2="330.0" stroke="#dc2626" stroke-width="2"/>
+<text x="785.0" y="304.8" font-size="12" text-anchor="start" fill="#dc2626" font-weight="normal">0.265</text>
+<text x="700.0" y="356.0" font-size="15" text-anchor="middle" fill="#111" font-weight="600">sleep</text>
+<text x="700.0" y="380.0" font-size="13" text-anchor="middle" fill="#dc2626" font-weight="normal">difference²: (0.265 − 0)² = 0.07</text>
+<rect x="80" y="62" width="14" height="14" fill="#2563eb" fill-opacity="0.8"/><text x="100.0" y="74.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">network says</text>
+<rect x="200" y="62" width="14" height="14" fill="#15803d" fill-opacity="0.8"/><text x="220.0" y="74.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">correct answer</text>
+<rect x="200" y="408" width="500" height="40" rx="8" fill="#fef2f2" stroke="#dc2626"/>
+<text x="450.0" y="434.0" font-size="17" text-anchor="middle" fill="#dc2626" font-weight="700">Add the three: loss = 1.30</text>
+<text x="450.0" y="474.0" font-size="13" text-anchor="middle" fill="#555" font-weight="normal">The bigger the difference, the bigger its square; a perfect answer gives loss = 0</text>
+</svg>

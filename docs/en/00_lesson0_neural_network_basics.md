@@ -241,9 +241,29 @@ The handwritten digit network in the video has 13,002 parameters. The GPT in thi
 
 ## 0.2 Loss: how wrong are we (first half of episode 2)
 
-The parameters start out random, so the network's output is of course garbage. We need one number that measures "how much garbage". That number is the **loss**.
+So far, we set the running example's weights by hand. A real network does not know the answer at the start: its parameters are random, so its output is of course garbage. It has to learn from **correct answers**. We need one number that measures "how wrong". That number is the **loss**.
 
-The video's approach: subtract the correct answer from the network's output, square it, and add everything up. The closer the output is to the correct answer, the smaller the loss.
+The video's approach: subtract the correct answer from the network's output, square it, and add everything up.
+
+**Let's compute it for the running example.** In situation 1 (nice weather, have time, tired), the network said "watch a movie" with 64%. Suppose you **actually went for a run** that day. The correct answer is (go for a run 1, watch a movie 0, sleep 0):
+
+| | Go for a run | Watch a movie | Sleep |
+|---|---|---|---|
+| Network says | 0.095 | 0.640 | 0.265 |
+| Correct answer | 1 | 0 | 0 |
+| Difference squared | (0.095 − 1)² = 0.82 | (0.640 − 0)² = 0.41 | (0.265 − 0)² = 0.07 |
+
+Add the three: **loss ≈ 1.30**.
+
+![Loss: the differences between the network's answer and the correct answer, squared and added up](../images/lesson0_loss_en.svg)
+
+- The more wrong the network's guess, the bigger the loss.
+- If the network said "go for a run" with 96% (as in situation 2), the loss would be only about 0.0025.
+- A perfect answer gives loss = 0.
+
+**The loss is a score for "how wrong".** Training is about making it smaller.
+
+The inputs and the correct answer are fixed. The only things the network can change are its weights and biases. The running example has 17 of them: 6 in W₁, 2 in b₁, 6 in W₂ and 3 in b₂. **Change the weights and the loss changes.**
 
 So the loss is a function: **its input is all the parameters, its output is one number**. The goal of training fits in one sentence:
 
@@ -252,6 +272,26 @@ So the loss is a function: **its input is all the parameters, its output is one 
 Nobody "solves" this equation. You cannot solve for 13,002 unknowns. We use the clumsy method below, but it works.
 
 ## 0.3 Gradient descent: walking downhill (second half of episode 2)
+
+### Start by trying: nudge it and see which way the loss moves
+
+How should we change the 17 parameters so the loss goes down? The most direct way: **move one weight at a time, by a tiny amount, and see whether the loss goes up or down.**
+
+Continuing the example above (situation 1, correct answer "go for a run", loss = 1.2979):
+
+| Which weight | Loss before | After adding 0.01 to this weight | Change in loss | Conclusion |
+|---|---|---|---|---|
+| want to run → go for a run (was 4) | 1.2979 | 1.2967 | down | this weight should go **up** |
+| want to stay → watch a movie (was 3) | 1.2979 | 1.3007 | up | this weight should go **down** |
+
+Divide the change in loss by the change in the weight and you get the **slope**:
+
+- First one: −0.0012 ÷ 0.01 ≈ −0.12
+- Second one: +0.0028 ÷ 0.01 ≈ +0.28
+
+The **sign** of the slope gives the direction: negative means increasing the weight lowers the loss; positive means decreasing it lowers the loss. The **size** of the slope tells you how strongly that weight matters.
+
+That is what the gradient is. Next, look at just one parameter to make "walking downhill" clear.
 
 ### The one-parameter case
 
@@ -291,6 +331,12 @@ Start from w = 0 with learning rate = 0.05:
 | 3 | 2.35 | −5.18 | 2.61 |
 | … | … | … | slowly approaches 3 |
 
+Plot the loss and you get a valley with its bottom at w = 3. Each step walks down the slope:
+
+![The loss valley: start at w = 0, step against the slope each time, and get closer to the bottom at w = 3](../images/lesson0_loss_valley_en.svg)
+
+Notice that the steps get smaller. Where the slope is steep, the slope value is large and one step goes far. Near the bottom the ground is flatter, the slope is smaller, and so are the steps.
+
 Nobody "solved for" w = 3. Each step we just look at the slope and walk down a little. Repeat a few dozen times and we get there.
 
 ### The many-parameter case
@@ -305,9 +351,28 @@ With 13,002 parameters, the loss is not a curve. It is a 13,002-dimensional land
 
 When the video says "the negative gradient tells you which way to nudge each parameter, and by how much", this is what it means: the sign of the slope sets the direction, and its size sets the step.
 
+### Back to the running example: the network learns to pick the run
+
+Apply this to the running example's 17 parameters (situation 1, correct answer "go for a run", learning rate = 1). Each step: compute the loss → compute 17 slopes → each of the 17 parameters takes a small step against its own slope.
+
+| Step | Loss | Network's probability for "go for a run" |
+|---|---|---|
+| 0 (start) | 1.30 | 10% |
+| 1 | 0.25 | 59% |
+| 2 | 0.0045 | 95% |
+| 40 | 0.0008 | 98% |
+
+![Each step of gradient descent: the probability of "go for a run" rises and the loss falls](../images/lesson0_training_steps_en.svg)
+
+Nobody told the network "change this weight to that value". It just kept repeating "look at the slopes, take a small step downhill", and it learned to pick "go for a run" in this situation. **That is training.**
+
+In one sentence: **the loss is "how wrong", the gradient is "which way to adjust each parameter", and gradient descent is "adjust by a small step, and repeat many times".**
+
+(Here we train on a single example, so the network only learns this one case. Real training uses many different examples so the network learns a general rule; lesson 5 covers that.)
+
 ## 0.4 Backpropagation: how the slopes are computed (episodes 3 and 4)
 
-For the one-parameter example you can work out the derivative by hand. But with 13,002 parameters across several stacked layers, doing it by hand is impossible.
+For the one-parameter example you can work out the derivative by hand. But with 13,002 parameters across several stacked layers, doing it by hand is impossible. The "nudge it and see" method from section 0.3 is too slow as well: each parameter needs one extra run of the network, so millions of parameters would need millions of runs.
 
 **Backpropagation** is a systematic way to compute all the slopes:
 
