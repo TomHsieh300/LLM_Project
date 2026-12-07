@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 610" width="940" height="610" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect width="940" height="610" fill="#ffffff"/>
+<text x="470.0" y="38.0" font-size="18" text-anchor="middle" fill="#111" font-weight="700">訓練迴圈：一圈四步（lesson0_gd.py 的第 1 圈）</text>
+<rect x="300.0" y="66.0" width="340" height="128" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="300.0" y="66.0" width="340" height="34" rx="12" fill="#2563eb"/>
+<rect x="300.0" y="86.0" width="340" height="14" fill="#2563eb"/>
+<text x="470.0" y="89.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">① forward：算預測、算 loss</text>
+<text x="470.0" y="124.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal" font-family="Consolas,'Courier New',monospace">pred = w*x + b</text>
+<text x="470.0" y="152.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">w = 0、b = 0 → 預測全是 0</text>
+<text x="470.0" y="176.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">loss = 165 ÷ 5 = 33</text>
+<rect x="580.0" y="266.0" width="340" height="128" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+<rect x="580.0" y="266.0" width="340" height="34" rx="12" fill="#d97706"/>
+<rect x="580.0" y="286.0" width="340" height="14" fill="#d97706"/>
+<text x="750.0" y="289.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">② backward：算斜率</text>
+<text x="750.0" y="324.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal" font-family="Consolas,'Courier New',monospace">loss.backward()</text>
+<text x="750.0" y="352.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">w.grad = −28</text>
+<text x="750.0" y="376.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">b.grad = −10</text>
+<rect x="300.0" y="466.0" width="340" height="128" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+<rect x="300.0" y="466.0" width="340" height="34" rx="12" fill="#15803d"/>
+<rect x="300.0" y="486.0" width="340" height="14" fill="#15803d"/>
+<text x="470.0" y="489.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">③ update：往斜率反方向走一步</text>
+<text x="470.0" y="524.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal" font-family="Consolas,'Courier New',monospace">w -= lr * w.grad</text>
+<text x="470.0" y="552.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">w = 0 − 0.05×(−28) = 1.4</text>
+<text x="470.0" y="576.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">b = 0 − 0.05×(−10) = 0.5</text>
+<rect x="20.0" y="266.0" width="340" height="128" rx="12" fill="#ffffff" stroke="#6b7280" stroke-width="2.5"/>
+<rect x="20.0" y="266.0" width="340" height="34" rx="12" fill="#6b7280"/>
+<rect x="20.0" y="286.0" width="340" height="14" fill="#6b7280"/>
+<text x="190.0" y="289.0" font-size="15" text-anchor="middle" fill="#ffffff" font-weight="700">④ 清掉斜率</text>
+<text x="190.0" y="324.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal" font-family="Consolas,'Courier New',monospace">w.grad.zero_()</text>
+<text x="190.0" y="352.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">w.grad = 0、b.grad = 0</text>
+<text x="190.0" y="376.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">準備下一圈</text>
+<path d="M 640 140 Q 750 150 750 262" fill="none" stroke="#374151" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M 750 398 Q 750 520 644 530" fill="none" stroke="#374151" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M 296 530 Q 190 520 190 398" fill="none" stroke="#374151" stroke-width="2.5" marker-end="url(#ah)"/>
+<path d="M 190 262 Q 190 150 296 140" fill="none" stroke="#374151" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="470.0" y="292.0" font-size="16" text-anchor="middle" fill="#111" font-weight="700">一圈 = 一個 step</text>
+<text x="470.0" y="318.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal">第 2 圈：loss 33 → 3.61</text>
+<text x="470.0" y="344.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal">200 圈後：</text>
+<text x="470.0" y="370.0" font-size="14" text-anchor="middle" fill="#374151" font-weight="normal">w = 2.000、b = 0.999</text>
+</svg>

@@ -440,6 +440,106 @@ Put it all together. Training any neural network is these four steps, repeated t
 ④ clear the slopes, go back to ①
 ```
 
+Nothing here is new. It is the previous three sections joined in order:
+
+| Step | What it does | Covered in |
+|---|---|---|
+| ① forward | Compute the prediction with the current parameters, then the loss | 0.1 how the network computes, 0.2 loss |
+| ② backward | Compute the slope of every parameter | 0.4 backpropagation |
+| ③ update | Move every parameter a small step against its slope | 0.3 gradient descent |
+| ④ clear the slopes | Reset the slopes to zero for the next round | New, explained below |
+
+**Doing the four steps once is one round, also called one training step.**
+
+### One round, for real
+
+Take `lesson0_gd.py` from the hands-on part. The data is 5 points from `y = 2x + 1`:
+
+| x | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| correct answer y | 1 | 3 | 5 | 7 | 9 |
+
+The model is `prediction = w × x + b`. It starts at w = 0, b = 0, with learning rate 0.05. The program does not know the answer is w = 2, b = 1. It has to find it.
+
+**① forward**: w and b are both 0, so all 5 predictions are 0. Square the differences and take the average:
+
+```
+loss = (1² + 3² + 5² + 7² + 9²) ÷ 5 = 165 ÷ 5 = 33
+```
+
+**② backward**: `loss.backward()` computes the two slopes.
+
+```
+slope of w = −28    slope of b = −10
+```
+
+Both are negative, so making w and b bigger lowers the loss. That makes sense: every prediction is 0, which is too small.
+
+**③ update**: take a small step against the slope.
+
+```
+w = 0 − 0.05 × (−28) = 1.4
+b = 0 − 0.05 × (−10) = 0.5
+```
+
+**④ clear the slopes**: reset −28 and −10 to zero. Why this is needed is explained below.
+
+![The training loop: four steps per round](../images/lesson0_training_loop_en.svg)
+
+Then go back to ① and do it again with the new w = 1.4, b = 0.5. Round after round:
+
+| Round | w | b | loss |
+|---|---|---|---|
+| 0 | 0 | 0 | 33 |
+| 1 | 1.4 | 0.5 | 3.61 |
+| 2 | 1.86 | 0.67 | 0.41 |
+| 40 | 2.028 | 0.921 | 0.0021 |
+| 200 | 2.000 | 0.999 | 0.0000 |
+
+Nobody told the program the answer. It just repeated the four steps and found w = 2, b = 1.
+
+### Matching it to the code
+
+The loop in `lesson0_gd.py` is exactly these four steps:
+
+```python
+for step in range(...):
+    pred = w * x + b                  # ① forward: the prediction
+    loss = ((pred - y) ** 2).mean()   # ① forward: the loss (average of 5)
+    loss.backward()                   # ② backward: computes w.grad, b.grad
+    w -= lr * w.grad                  # ③ update
+    b -= lr * b.grad
+    w.grad.zero_()                    # ④ clear the slopes
+    b.grad.zero_()
+```
+
+(In the real file, ③ and ④ sit inside `with torch.no_grad():`. It means "these lines only change numbers, don't track them for slopes".)
+
+### Why clear the slopes
+
+PyTorch is designed so that every `loss.backward()` **adds** the new slopes to `.grad` instead of replacing them.
+
+If you forget to clear them:
+
+- In round 2 the true slope is −9.2.
+- But `w.grad` becomes −28 + (−9.2) = **−37.2**, which mixes in last round's old slope.
+- The step is too big. w jumps from 1.4 to 3.26, and loss goes **up** from 3.61 to 10.4.
+- After that w keeps overshooting and swinging back and forth. At round 200 the loss is still 29. It never learns.
+
+![Clearing the slopes vs forgetting to](../images/lesson0_training_curves_en.svg)
+
+So every round ends by clearing the slopes, and the next round uses only its own.
+
+### The small example is the same as real training
+
+| | Parameters | Data per round | Rounds |
+|---|---|---|---|
+| `lesson0_gd.py` | 2 (w, b) | 5 points | 200 |
+| The running example (section 0.3) | 17 | 1 situation | 40 |
+| `train.py` training the GPT | about 800,000 | a batch of text | thousands |
+
+The scale is very different, but every round is the same four steps. **No matter how big the model, training is this loop.**
+
 This is the whole skeleton of `train.py`. Lesson 5 comes back to it.
 
 ---
