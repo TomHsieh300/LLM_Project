@@ -301,7 +301,7 @@ python lesson2_bpe.py --text "Attention is all you need."
 ### 練習
 
 1. 用 `data/input.txt` 建 tokenizer，詞彙表多大？為什麼中文的詞彙表比英文大很多？
-2. 加法模型的 `tok_emb` 和 `pos_emb` 各有多少個參數？它們加起來佔整個模型 821,248 個參數的多少？
+2. 加法模型的 `tok_emb` 和 `pos_emb` 各有多少個參數？它們加起來佔整個模型 804,864 個參數的多少？
 3. 如果不加 positional encoding，「我愛你」和「你愛我」在模型眼中有什麼差別？
 4. 執行 `python lesson2_bpe.py --merges 2000`。程式只合併了 1315 次就停了，為什麼？
 5. 在相似度圖裡，`+` 和 `=` 的 cosine similarity 是 0.18，比它們跟任何數字都高。你覺得為什麼？

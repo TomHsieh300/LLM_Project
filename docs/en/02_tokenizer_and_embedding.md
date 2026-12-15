@@ -301,7 +301,7 @@ python lesson2_bpe.py --text "Attention is all you need."
 ### Exercises
 
 1. Build a tokenizer from `data/input_en.txt`. How big is the vocabulary? Why would a Chinese vocabulary be much larger than an English one?
-2. How many parameters do the addition model's `tok_emb` and `pos_emb` each have? What share of the whole model's 821,248 parameters are they together?
+2. How many parameters do the addition model's `tok_emb` and `pos_emb` each have? What share of the whole model's 804,864 parameters are they together?
 3. Without positional encoding, what is the difference between "Alice loves Bob" and "Bob loves Alice" in the model's eyes?
 4. Run `python lesson2_bpe.py --merges 2000`. The program stops after only 1315 merges. Why?
 5. In the similarity map, the cosine similarity of `+` and `=` is 0.18, higher than either of them with any digit. Why do you think that is?

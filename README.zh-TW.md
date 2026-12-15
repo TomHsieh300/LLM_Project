@@ -18,6 +18,7 @@
 | `lesson1_ngram.py` | 第 1 課：只靠數次數的 N-gram 模型，在加法上和 Transformer 比較 |
 | `lesson2_bpe.py` | 第 2 課：從零訓練的迷你 BPE tokenizer，看合併怎麼把字元變成 subword token |
 | `lesson3_attention.py` | 第 3 課：打開訓練好的加法模型的一層 attention，印出每一步（Q、K、V、√d、mask、head） |
+| `lesson4_block.py` | 第 4 課：跟著一個向量走過訓練好的加法模型的每一層，並一次拆掉一個零件看會壞掉什麼 |
 | `make_data.py` / `quiz_add.py` | 加法實驗：測試模型是「學會規則」還是「死背」 |
 
 ## 快速開始

@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 420" width="940" height="420" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect width="940" height="420" fill="#ffffff"/>
+<text x="470.0" y="30.0" font-size="16.5" text-anchor="middle" fill="#111" font-weight="700">把訓練好的模型拆掉一塊：200 題沒看過的加法答對幾題</text>
+<text x="360.0" y="66.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">第 1 層</text>
+<text x="510.0" y="66.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">第 2 層</text>
+<text x="660.0" y="66.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">第 3 層</text>
+<text x="810.0" y="66.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">第 4 層</text>
+<text x="284.0" y="114.0" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal">拿掉 attention</text>
+<rect x="300" y="94" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="300" y="94" width="0.0" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="360.0" y="116.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0</text>
+<rect x="450" y="94" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="450" y="94" width="45.0" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="510.0" y="116.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">75</text>
+<rect x="600" y="94" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="600" y="94" width="57.6" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="660.0" y="116.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">96</text>
+<rect x="750" y="94" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="750" y="94" width="92.4" height="34" rx="3" fill="#15803d" opacity="0.85"/>
+<text x="810.0" y="116.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">154</text>
+<line x1="404.4" y1="90" x2="404.4" y2="132" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="554.4" y1="90" x2="554.4" y2="132" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="704.4" y1="90" x2="704.4" y2="132" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="854.4" y1="90" x2="854.4" y2="132" stroke="#111" stroke-dasharray="3 2"/>
+<text x="284.0" y="184.0" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal">拿掉 MLP</text>
+<rect x="300" y="164" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="300" y="164" width="6.6" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="360.0" y="186.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">11</text>
+<rect x="450" y="164" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="450" y="164" width="45.0" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="510.0" y="186.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">75</text>
+<rect x="600" y="164" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="600" y="164" width="46.8" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="660.0" y="186.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">78</text>
+<rect x="750" y="164" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="750" y="164" width="12.6" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="810.0" y="186.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">21</text>
+<line x1="404.4" y1="160" x2="404.4" y2="202" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="554.4" y1="160" x2="554.4" y2="202" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="704.4" y1="160" x2="704.4" y2="202" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="854.4" y1="160" x2="854.4" y2="202" stroke="#111" stroke-dasharray="3 2"/>
+<text x="284.0" y="254.0" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal">拿掉 attention 的 residual</text>
+<rect x="300" y="234" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="300" y="234" width="3.0" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="360.0" y="256.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">5</text>
+<rect x="450" y="234" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="450" y="234" width="0.0" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="510.0" y="256.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0</text>
+<rect x="600" y="234" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="600" y="234" width="0.6" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="660.0" y="256.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">1</text>
+<rect x="750" y="234" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="750" y="234" width="1.8" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="810.0" y="256.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">3</text>
+<line x1="404.4" y1="230" x2="404.4" y2="272" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="554.4" y1="230" x2="554.4" y2="272" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="704.4" y1="230" x2="704.4" y2="272" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="854.4" y1="230" x2="854.4" y2="272" stroke="#111" stroke-dasharray="3 2"/>
+<text x="284.0" y="324.0" font-size="13.5" text-anchor="end" fill="#111" font-weight="normal">拿掉 LayerNorm</text>
+<rect x="300" y="304" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="300" y="304" width="0.0" height="34" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="360.0" y="326.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0</text>
+<rect x="450" y="304" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="450" y="304" width="36.0" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="510.0" y="326.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">60</text>
+<rect x="600" y="304" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="600" y="304" width="83.4" height="34" rx="3" fill="#d97706" opacity="0.85"/>
+<text x="660.0" y="326.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">139</text>
+<rect x="750" y="304" width="120" height="34" rx="3" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1"/>
+<rect x="750" y="304" width="100.8" height="34" rx="3" fill="#15803d" opacity="0.85"/>
+<text x="810.0" y="326.0" font-size="14" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">168</text>
+<line x1="404.4" y1="300" x2="404.4" y2="342" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="554.4" y1="300" x2="554.4" y2="342" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="704.4" y1="300" x2="704.4" y2="342" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="854.4" y1="300" x2="854.4" y2="342" stroke="#111" stroke-dasharray="3 2"/>
+<line x1="300" y1="372" x2="322" y2="372" stroke="#111" stroke-dasharray="3 2"/>
+<text x="328.0" y="376.0" font-size="12.5" text-anchor="start" fill="#111" font-weight="normal">完整模型：174 題</text>
+<text x="470.0" y="404.0" font-size="12.5" text-anchor="middle" fill="#374151" font-weight="normal">每次只拆一層的一個零件，其他不動。拆掉 residual 的傷害最大：任何一層都會讓模型幾乎全錯。</text>
+</svg>

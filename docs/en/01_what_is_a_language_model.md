@@ -315,7 +315,7 @@ The abstract of OpenAI's 2020 paper *Scaling Laws for Neural Language Models* sa
 
 | | This project (addition model) | GPT-3 |
 |---|---|---|
-| Parameters | 821,248 (about 800K) | 175 billion (≈ 200,000x) |
+| Parameters | 804,864 (about 800K) | 175 billion (≈ 200,000x) |
 | Layers | 4 | 96 |
 | Training data | Under 1 MB (the addition data is 736 KB) | 570 GB of filtered Common Crawl (45 TB before filtering), plus other datasets |
 | Training hardware | Laptop GPU (RTX 500), about 1 minute (measured in lesson 5) | A V100 GPU cluster. The paper does not give the number of GPUs or the time. It only says it used "several thousand petaflop/s-days" |
