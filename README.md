@@ -15,6 +15,7 @@ This project implements a language model in about 300 lines of Python (PyTorch).
 | `train.py` | Training loop: predict the next token → compute the loss → backpropagation → update the weights |
 | `generate.py` | Load a model, give it a prompt, and let it continue |
 | `lesson0_gd.py` | Lesson 0: gradient descent with two parameters, to see how a weight and a bias are found |
+| `lesson1_ngram.py` | Lesson 1: an N-gram model built only by counting, to compare with the Transformer on addition |
 | `make_data.py` / `quiz_add.py` | Addition experiment: does the model learn the rule or memorize the answers? |
 
 ## Quick start

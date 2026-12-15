@@ -15,6 +15,7 @@
 | `train.py` | 訓練迴圈：預測下一個字 → 算 loss → backpropagation（反向傳播） → 更新 weight（權重） |
 | `generate.py` | 載入模型，給開頭讓它接著寫 |
 | `lesson0_gd.py` | 第 0 課：兩個參數的 gradient descent，看 weight 和 bias 怎麼被找出來 |
+| `lesson1_ngram.py` | 第 1 課：只靠數次數的 N-gram 模型，在加法上和 Transformer 比較 |
 | `make_data.py` / `quiz_add.py` | 加法實驗：測試模型是「學會規則」還是「死背」 |
 
 ## 快速開始

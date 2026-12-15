@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 590" width="940" height="590" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect width="940" height="590" fill="#ffffff"/>
+<text x="470.0" y="34.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700">模型一次只預測下一個 token（385+247=，訓練資料裡沒有這題）</text>
+<text x="160.0" y="70.0" font-size="14" text-anchor="middle" fill="#6b7280" font-weight="normal">輸入</text>
+<text x="600.0" y="70.0" font-size="14" text-anchor="middle" fill="#6b7280" font-weight="normal">下一個 token 的機率（前 3 名）</text>
+<rect x="20" y="90" width="900" height="96" rx="10" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="40.0" y="112.0" font-size="13" text-anchor="start" fill="#6b7280" font-weight="normal">步驟 1</text>
+<text x="60.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<text x="77.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<text x="94.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<text x="111.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<text x="128.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<text x="145.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<text x="162.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<text x="179.0" y="152.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<line x1="270" y1="145" x2="330" y2="145" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="372.0" y="123.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">6</text>
+<rect x="392" y="108" width="332.7" height="20" rx="3" fill="#15803d"/>
+<text x="732.7" y="123.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">87.54%</text>
+<text x="372.0" y="149.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<rect x="392" y="134" width="37.0" height="20" rx="3" fill="#9ca3af"/>
+<text x="437.0" y="149.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">9.75%</text>
+<text x="372.0" y="175.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<rect x="392" y="160" width="10.2" height="20" rx="3" fill="#9ca3af"/>
+<text x="410.2" y="175.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">2.68%</text>
+<text x="905.0" y="172.0" font-size="12" text-anchor="end" fill="#15803d" font-weight="normal">選機率最高的，接到後面</text>
+<rect x="20" y="202" width="900" height="96" rx="10" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="40.0" y="224.0" font-size="13" text-anchor="start" fill="#6b7280" font-weight="normal">步驟 2</text>
+<text x="60.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<text x="77.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<text x="94.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<text x="111.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<text x="128.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<text x="145.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<text x="162.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<text x="179.0" y="264.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<text x="196.0" y="264.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">6</text>
+<line x1="270" y1="257" x2="330" y2="257" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="372.0" y="235.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">3</text>
+<rect x="392" y="220" width="310.8" height="20" rx="3" fill="#15803d"/>
+<text x="710.8" y="235.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">81.80%</text>
+<text x="372.0" y="261.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<rect x="392" y="246" width="60.7" height="20" rx="3" fill="#9ca3af"/>
+<text x="460.7" y="261.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">15.96%</text>
+<text x="372.0" y="287.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<rect x="392" y="272" width="8.4" height="20" rx="3" fill="#9ca3af"/>
+<text x="408.4" y="287.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">2.21%</text>
+<text x="905.0" y="284.0" font-size="12" text-anchor="end" fill="#15803d" font-weight="normal">選機率最高的，接到後面</text>
+<rect x="20" y="314" width="900" height="96" rx="10" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="40.0" y="336.0" font-size="13" text-anchor="start" fill="#6b7280" font-weight="normal">步驟 3</text>
+<text x="60.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<text x="77.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<text x="94.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<text x="111.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<text x="128.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<text x="145.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<text x="162.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<text x="179.0" y="376.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<text x="196.0" y="376.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">6</text>
+<text x="213.0" y="376.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">3</text>
+<line x1="270" y1="369" x2="330" y2="369" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="372.0" y="347.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">2</text>
+<rect x="392" y="332" width="360.0" height="20" rx="3" fill="#15803d"/>
+<text x="760.0" y="347.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">94.73%</text>
+<text x="372.0" y="373.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">1</text>
+<rect x="392" y="358" width="16.4" height="20" rx="3" fill="#9ca3af"/>
+<text x="416.4" y="373.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">4.32%</text>
+<text x="372.0" y="399.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<rect x="392" y="384" width="3.4" height="20" rx="3" fill="#9ca3af"/>
+<text x="403.4" y="399.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">0.91%</text>
+<text x="905.0" y="396.0" font-size="12" text-anchor="end" fill="#15803d" font-weight="normal">選機率最高的，接到後面</text>
+<rect x="20" y="426" width="900" height="96" rx="10" fill="#f9fafb" stroke="#e5e7eb"/>
+<text x="40.0" y="448.0" font-size="13" text-anchor="start" fill="#6b7280" font-weight="normal">步驟 4</text>
+<text x="60.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<text x="77.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<text x="94.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<text x="111.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<text x="128.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<text x="145.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<text x="162.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<text x="179.0" y="488.0" font-size="22" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<text x="196.0" y="488.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">6</text>
+<text x="213.0" y="488.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">3</text>
+<text x="230.0" y="488.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">2</text>
+<line x1="270" y1="481" x2="330" y2="481" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="372.0" y="459.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">\n</text>
+<rect x="392" y="444" width="379.9" height="20" rx="3" fill="#15803d"/>
+<text x="779.9" y="459.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">99.97%</text>
+<text x="372.0" y="485.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<rect x="392" y="470" width="1.5" height="20" rx="3" fill="#9ca3af"/>
+<text x="401.5" y="485.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">0.01%</text>
+<text x="372.0" y="511.0" font-size="17" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<rect x="392" y="496" width="1.5" height="20" rx="3" fill="#9ca3af"/>
+<text x="401.5" y="511.0" font-size="13" text-anchor="start" fill="#111" font-weight="normal">0.01%</text>
+<text x="905.0" y="508.0" font-size="12" text-anchor="end" fill="#15803d" font-weight="normal">\n 是換行：模型判斷這題答完了</text>
+<text x="470.0" y="560.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">綠色是模型自己寫的字。每一步都把目前整串文字重新丟進模型，算下一個字的機率</text>
+</svg>

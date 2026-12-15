@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 600" width="940" height="600" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect width="940" height="600" fill="#ffffff"/>
+<text x="470.0" y="34.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700">預測「=」後面的第一個字時，三種模型各看得到什麼</text>
+<rect x="20" y="60" width="900" height="164" rx="10" fill="#ffffff" stroke="#dc2626" stroke-width="2"/>
+<text x="40.0" y="90.0" font-size="17" text-anchor="start" fill="#dc2626" font-weight="700">N-gram（n = 2）</text>
+<rect x="283" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="300.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<rect x="327" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="344.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<rect x="371" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="388.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<rect x="415" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="432.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<rect x="459" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="476.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<rect x="503" y="132" width="34" height="34" rx="5" fill="#f3f4f6" stroke="#d1d5db"/>
+<text x="520.0" y="157.0" font-size="18" text-anchor="middle" fill="#c0c4cc" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<rect x="547" y="132" width="34" height="34" rx="5" fill="#eef2ff" stroke="#dc2626"/>
+<text x="564.0" y="157.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<rect x="591" y="132" width="34" height="34" rx="5" fill="#eef2ff" stroke="#dc2626"/>
+<text x="608.0" y="157.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<rect x="543" y="128" width="88" height="42" rx="7" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 3"/>
+<line x1="634" y1="149" x2="678" y2="149" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="696.0" y="156.0" font-size="22" text-anchor="middle" fill="#dc2626" font-weight="700" font-family="Consolas,'Courier New',monospace">?</text>
+<text x="40.0" y="196.0" font-size="13.5" text-anchor="start" fill="#374151" font-weight="normal">只看最後 2 個字「7=」，看不到 385 和 24</text>
+<text x="40.0" y="216.0" font-size="13.5" text-anchor="start" fill="#dc2626" font-weight="700">每題都答 102，沒看過的題目 0/200 答對</text>
+<rect x="20" y="240" width="900" height="164" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="2"/>
+<text x="40.0" y="270.0" font-size="17" text-anchor="start" fill="#d97706" font-weight="700">RNN</text>
+<rect x="283" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="300.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<rect x="327" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="344.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<rect x="371" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="388.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<rect x="415" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="432.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<rect x="459" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="476.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<rect x="503" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="520.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<rect x="547" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="564.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<rect x="591" y="312" width="34" height="34" rx="5" fill="#eef2ff" stroke="#d97706"/>
+<text x="608.0" y="337.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<path d="M 306 310 Q 322.0 290 338 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 350 310 Q 366.0 290 382 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 394 310 Q 410.0 290 426 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 438 310 Q 454.0 290 470 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 482 310 Q 498.0 290 514 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 526 310 Q 542.0 290 558 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<path d="M 570 310 Q 586.0 290 602 310" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#ah)"/>
+<line x1="634" y1="329" x2="678" y2="329" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="696.0" y="336.0" font-size="22" text-anchor="middle" fill="#d97706" font-weight="700" font-family="Consolas,'Courier New',monospace">?</text>
+<text x="40.0" y="376.0" font-size="13.5" text-anchor="start" fill="#374151" font-weight="normal">一個字一個字讀，把記憶往後傳；要等前一個字算完才能算下一個</text>
+<text x="40.0" y="396.0" font-size="13.5" text-anchor="start" fill="#d97706" font-weight="700">3 要傳 7 次才到「=」，越遠越容易忘</text>
+<rect x="20" y="420" width="900" height="164" rx="10" fill="#ffffff" stroke="#15803d" stroke-width="2"/>
+<text x="40.0" y="450.0" font-size="17" text-anchor="start" fill="#15803d" font-weight="700">Transformer</text>
+<rect x="283" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="300.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">3</text>
+<rect x="327" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="344.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
+<rect x="371" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="388.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
+<rect x="415" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="432.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
+<rect x="459" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="476.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">2</text>
+<rect x="503" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="520.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
+<rect x="547" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="564.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
+<rect x="591" y="492" width="34" height="34" rx="5" fill="#eef2ff" stroke="#15803d"/>
+<text x="608.0" y="517.0" font-size="18" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
+<path d="M 608 490 Q 454.0 441 300 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 476.0 446 344 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 498.0 451 388 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 520.0 456 432 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 542.0 461 476 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 564.0 466 520 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M 608 490 Q 586.0 471 564 490" fill="none" stroke="#15803d" stroke-width="1.6" marker-end="url(#ah)"/>
+<line x1="634" y1="509" x2="678" y2="509" stroke="#374151" stroke-width="2" marker-end="url(#ah)"/>
+<text x="696.0" y="516.0" font-size="22" text-anchor="middle" fill="#15803d" font-weight="700" font-family="Consolas,'Courier New',monospace">?</text>
+<text x="40.0" y="556.0" font-size="13.5" text-anchor="start" fill="#374151" font-weight="normal">「=」用 attention 直接連到每一個字，所有位置同時計算</text>
+<text x="40.0" y="576.0" font-size="13.5" text-anchor="start" fill="#15803d" font-weight="700">答 632，沒看過的題目 174/200 = 87% 答對</text>
+</svg>

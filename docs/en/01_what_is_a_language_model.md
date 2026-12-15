@@ -8,6 +8,8 @@
 - Understand why "predicting the next word" can produce behavior that looks intelligent
 - Know which problems the Transformer solved when it appeared
 
+Every number in this lesson was actually computed. Some come from the addition model this project trains in lesson 5, and some come from this lesson's `lesson1_ngram.py`.
+
 ---
 
 ## 1.1 A very complex game of "finish the sentence"
@@ -19,19 +21,72 @@ Input:  "The tallest mountain in Taiwan is"
 You add: "Yushan"
 ```
 
-A language model does exactly the same thing. Give it some text, and it outputs **the probability of each item in its vocabulary coming next**:
+A language model does exactly the same thing. Give it some text, and it outputs **a probability for every token in its vocabulary coming next**. Pick one, add it to the end, predict the next one, and keep repeating, and you can write a whole article. **When ChatGPT or Claude answers you, this is what it is doing**, one token at a time.
+
+A token is the smallest unit of text the model works with. This project keeps it as simple as possible: **one character is one token**. Real LLMs make common words or pieces of words into single tokens. Lesson 2 covers that.
+
+### See it for real with this project's model
+
+Lesson 5 trains an addition model. It reads 60,000 lines of data like this:
 
 ```
-"The tallest mountain in Taiwan is"  →  Yushan: 92%   Jade: 3%   Mount: 2%   ...
+864+394=1258
+776+911=1687
+430+41=471
 ```
 
-Pick one (for example "Yushan"), add it to the end, and predict the next one:
+Its vocabulary has only 13 tokens:
 
-```
-"The tallest mountain in Taiwan is Yushan"  →  .: 60%   ,: 30%   ...
+| token | `0` to `9` | `+` | `=` | `\n` (newline) |
+|---|---|---|---|---|
+| count | 10 | 1 | 1 | 1 |
+
+Give it `385+247=`, a problem that is **not in the training data**. It outputs a probability for each of the 13 tokens. The top 3:
+
+| next token | probability |
+|---|---|
+| `6` | 87.54% |
+| `7` | 9.75% |
+| `5` | 2.68% |
+| the other 10 together | 0.03% |
+
+All 13 add up to exactly 100%. This is the softmax output from lesson 0: **one probability per token**.
+
+Pick the most likely one, `6`, add it to the end to get `385+247=6`, and feed the whole text back into the model:
+
+| Step | Current text | 1st | 2nd | 3rd | Append |
+|---|---|---|---|---|---|
+| 1 | `385+247=` | `6` 87.54% | `7` 9.75% | `5` 2.68% | `6` |
+| 2 | `385+247=6` | `3` 81.80% | `2` 15.96% | `4` 2.21% | `3` |
+| 3 | `385+247=63` | `2` 94.73% | `1` 4.32% | `3` 0.91% | `2` |
+| 4 | `385+247=632` | `\n` 99.97% | `=` 0.01% | `+` 0.01% | `\n` |
+
+The last step picks a newline, which means the model decided the answer is finished. 632 is correct.
+
+![The model only ever predicts the next token](../images/lesson1_generation_en.svg)
+
+A few things to notice:
+
+- **The model only ever does one thing**: look at the whole text so far and compute the probabilities of the next token. "Writing 632" is that one thing repeated 4 times.
+- **When it is unsure, the probability spreads out.** In step 1, `6` gets only 87.54%, because 385+247 carries twice (5+7=12, carry 1; 8+4+1=13, carry 1 again; finally 3+2+1=6), so the first digit is the hardest. The newline in the last step gets 99.97%, because once the answer is written a newline always follows.
+- **Before it can see a problem, the probabilities are almost even.** Given only a newline (a new line just started), the next character is `1` 12.18%, `4` 11.33%, `9` 11.21%, `3` 11.16%, and so on, all about the same. The problems are random, so there is nothing to go on.
+
+### This loop in the code
+
+`generate` in `model.py` is the table above, one token at a time:
+
+```python
+for _ in range(max_new_tokens):
+    logits, _ = self(idx_cond)              # feed the whole text into the model
+    logits = logits[:, -1, :]               # keep only the last position's prediction: the next token
+    probs = F.softmax(logits, dim=-1)       # turn it into 13 probabilities
+    next_id = torch.multinomial(probs, 1)   # draw one according to the probabilities
+    idx = torch.cat([idx, next_id], dim=1)  # append it, back to the top of the loop
 ```
 
-Repeat this again and again and you can write a whole article. **When ChatGPT or Claude answers you, this is what it is doing**, one token at a time.
+(A few lines, such as temperature and top_k, are left out here to keep it readable.)
+
+`torch.multinomial` **draws according to the probabilities**, so it does not always pick the top one. If you drew straight from the probabilities above, the first digit would come out as `7` about 9.75% of the time. The table above and `quiz_add.py` **always pick the top one** (`top_k=1`). `generate.py` also adjusts the probabilities with temperature by default. How to pick, and why draw at all, is lesson 6.
 
 ## 1.2 Why does "finish the sentence" become smart?
 
@@ -50,6 +105,20 @@ To guess the next word well, the model is forced to learn many things:
 
 When the training data is **the text of the whole internet** and the model is big enough, it develops these abilities inside itself in order to reduce its prediction errors. Nobody explicitly teaches it grammar or math. These abilities **emerge** from the simple goal of "predict the next word".
 
+### A small piece of evidence from this project: addition
+
+The addition model has exactly one training goal: **guess the next character**. Nobody tells it "add the ones digits, carry when you reach 10".
+
+But to guess what comes after `385+247=`, memorizing answers is not enough:
+
+- 0 to 999 plus 0 to 999 makes **1,000,000** possible problems.
+- The addition data has only 58,289 different problems, about **5.8%**.
+- It has never seen the other 94%. To get those right, it has to actually learn addition.
+
+The result: on 200 problems it **never saw**, it gets **174 right (87%)**. From the goal "guess the next character", it worked out the rule for carrying on its own. This is a tiny version of "emergence".
+
+What if a model only **memorizes**? The N-gram in the next section is a model that only memorizes and counts, so you can compare them directly.
+
 ## 1.3 How language models evolved
 
 | Era | Method | Problem |
@@ -61,10 +130,52 @@ When the training data is **the text of the whole internet** and the model is bi
 
 > 📖 When you read *Attention Is All You Need*, note this: the first sentence of the abstract says the leading models at the time were RNNs or CNNs. That describes the **old methods**. The Transformer removed both (dispensing with recurrence and convolutions entirely). So you don't need to learn CNNs before learning LLMs.
 
-### What did the Transformer solve?
+### Try an N-gram for real
+
+An N-gram uses no neural network. It only **counts**. `lesson1_ngram.py` reads the same addition data and records "after every group of n characters, which character comes next, and how many times". To predict, it looks at the last n characters only and picks the one seen most often.
+
+**n = 2: look at the last 2 characters only**
+
+The last 2 characters of `385+247=` are `7=`. `7=` appears 6,064 times in the data, followed by:
+
+| next character | `1` | `9` | `8` | `7` | `6` |
+|---|---|---|---|---|---|
+| share | 52.7% | 9.1% | 9.0% | 7.2% | 6.4% |
+
+`1` wins because about half of the answers are 1000 or more, so they start with 1. It picks `1`, then looks at `=1`, then `10`, and so on, and writes **102**.
+
+The problem: it never sees 385 or 24 at all. **Whatever the problem, as long as it ends with "a digit and =", it writes 102.** Of 200 unseen problems it gets **0** right.
+
+**Does a bigger n help?**
+
+| Looks at the last | What it sees of `385+247=` | Its answer | 200 unseen problems |
+|---|---|---|---|
+| 2 characters | `7=` | 102 | 0 right (0%) |
+| 4 characters | `247=` | 1234 | 2 right (1%) |
+| 8 characters (the whole problem) | `385+247=` | no answer | 0 right (0%) |
+| This project's Transformer | the whole problem | 632 | 174 right (87%) |
+
+- n = 4 can see 247 but not 385, so it is still guessing.
+- n = 8 sees the whole problem, but this problem **never appeared in the data**. Its count is 0, so it has no answer. That is memorization: it knows what it has seen and nothing else.
+- The Transformer also sees the whole problem, but it learned a rule rather than a table of answers, so it can work out problems it never saw.
+
+(Real N-grams add techniques such as smoothing and backoff to handle combinations they have not seen. None of that changes the basic limits: they see only the previous n words, and they only count.)
+
+### How RNNs and Transformers differ
+
+To write the `6` of 632, the model needs the `3` at the very start and the `2` in the middle. The `3` is 7 characters away from `=`.
+
+![What each kind of model can see](../images/lesson1_context_en.svg)
+
+- An **RNN** reads one character at a time and passes its memory along. Information about the `3` has to be passed 7 times to reach `=`, and the longer the sentence, the more likely it is lost on the way. Also, character t has to wait for character t−1 to finish, so it can only compute one after another.
+- A **Transformer** lets `=` connect **directly** to every character with attention. However far away, it is always one step. All positions can be computed at the same time.
+
+So the Transformer solved two things:
 
 1. **Parallelism**: it looks at the whole text at once, and all positions are computed at the same time → it can make full use of the GPU → it can use huge amounts of compute.
 2. **Long range**: with attention, any two words connect directly. Information does not have to be passed down the line like in a game of telephone.
+
+Lesson 3 computes, step by step, how attention "connects" to the other positions.
 
 ### Why is AI so strong now?
 
@@ -83,31 +194,77 @@ The abstract of OpenAI's 2020 paper *Scaling Laws for Neural Language Models* sa
 
 **The architecture is almost the same. Only the scale differs.**
 
-| | This project | GPT-3 |
+| | This project (addition model) | GPT-3 |
 |---|---|---|
-| Parameters | ~800K | 175 billion (≈ 200,000x) |
+| Parameters | 821,248 (about 800K) | 175 billion (≈ 200,000x) |
 | Layers | 4 | 96 |
 | Training data | Under 1 MB (the addition data is 736 KB) | 570 GB of filtered Common Crawl (45 TB before filtering), plus other datasets |
-| Training hardware | Laptop GPU, 1 to 2 minutes | A V100 GPU cluster. The paper does not give the number of GPUs or the time. It only says it used "several thousand petaflop/s-days" |
+| Training hardware | Laptop GPU (RTX 500), about 1 minute (measured in lesson 5) | A V100 GPU cluster. The paper does not give the number of GPUs or the time. It only says it used "several thousand petaflop/s-days" |
 
-So once you understand the roughly 180 lines of `model.py`, you understand the skeleton of GPT.
+Both do exactly the same thing: look at the text so far and output the probabilities of the next token. So once you understand the roughly 180 lines of `model.py`, you understand the skeleton of GPT.
 
 ---
 
 ## Hands-on
 
-No code yet. Answer with your intuition first:
+The N-gram needs no PyTorch and no training, and runs in a few seconds. First create the addition data:
+
+```bash
+python make_data.py
+```
+
+Then run the N-gram:
+
+```bash
+python lesson1_ngram.py
+```
+
+```
+The model looks at the last 2 characters only.
+
+Prompt "385+247=": it only sees "7="
+  after "7=" (6064 times in the data):  1: 52.7%    9:  9.1%    8:  9.0%    7:  7.2%    6:  6.4%
+Answer: 102   (correct: 632)
+
+654+114=   102  ✗ (correct: 768)
+25+759=   102  ✗ (correct: 784)
+281+250=   102  ✗ (correct: 531)
+228+142=   102  ✗ (correct: 370)
+754+104=   102  ✗ (correct: 858)
+
+Accuracy on unseen problems: 0/200 = 0.0%
+```
+
+Every answer is 102. Now try looking at more characters:
+
+```bash
+python lesson1_ngram.py --n 4
+```
+
+```bash
+python lesson1_ngram.py --n 8
+```
+
+You can also change the problem, for example `python lesson1_ngram.py --prompt "999+1="`.
+
+Open `lesson1_ngram.py`. The whole "training" is three lines: count what follows every group of n characters. Unlike gradient descent in lesson 0, there are no parameters to learn here.
+
+Then answer with your intuition:
 
 1. Describe the input and output of a language model in one sentence.
 2. Why is it hard for an RNN to use GPU acceleration?
 3. If the training data were all Shakespeare plays, what style would the model talk in? Could it write Python?
+4. Why does `--n 2` answer 102 every time?
+5. `--n 8` sees the whole problem, so why does it still get 0%? The Transformer also sees the whole problem, so why does it get 87%?
 
 <details>
 <summary>Answers</summary>
 
-1. The input is a sequence of tokens. The output is a probability distribution over the whole vocabulary for "the next token".
+1. The input is a sequence of tokens. The output is a probability distribution over the whole vocabulary for "the next token". This project's addition model outputs 13 probabilities.
 2. When an RNN processes word t, it needs the result from word t-1. So it can only compute one after another, not all at once. The GPU's strength is "lots of computation at the same time".
 3. Shakespeare-style English. It cannot write Python, because a model can only learn what is in its data. This also shows that **the training data decides what the model can do**.
+4. It looks at the last 2 characters only, for example `7=`. In the data, `7=` is most often followed by `1` (about half of the answers are 1000 or more). Then `=1` is most often followed by `0`, `10` by `2`, and `02` by a newline. Every step picks the most common character, which has nothing to do with the problem, so the answer is always 102.
+5. An N-gram can only look things up: it answers only if those 8 characters appeared before, and every unseen problem has a count of 0 in the data. The Transformer is not a lookup table. During training it learned the rule "add digit by digit and carry", so it can apply it to problems it never saw.
 
 </details>
 
