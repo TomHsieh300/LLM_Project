@@ -277,19 +277,7 @@ This is called **multi-head attention**, and lesson 3 covers it.
 
 #### What "all positions computed at the same time" means
 
-So far we only looked at the `=` row. In fact **every position does the same thing**, each looking for the information it needs. All 9 rows of layer 1, head 3 (in %; `·` means it cannot see later characters):
-
-| Who looks ↓ / looks at → | `\n` | `3` | `8` | `5` | `+` | `2` | `4` | `7` | `=` |
-|---|---|---|---|---|---|---|---|---|---|
-| `\n` | 100 | · | · | · | · | · | · | · | · |
-| `3` | 30.6 | 69.4 | · | · | · | · | · | · | · |
-| `8` | 24.0 | 5.2 | 70.8 | · | · | · | · | · | · |
-| `5` | 93.0 | 2.0 | 1.0 | 4.0 | · | · | · | · | · |
-| `+` | 25.2 | 59.0 | 2.4 | 0.5 | 12.9 | · | · | · | · |
-| `2` | 1.5 | 5.4 | 85.8 | 1.4 | 0.2 | 5.7 | · | · | · |
-| `4` | 23.0 | 0.8 | 18.8 | 45.9 | 5.8 | 0.4 | 5.2 | · | · |
-| `7` | 76.2 | 0.6 | 0.1 | 0.4 | 21.9 | 0.3 | 0.0 | 0.6 | · |
-| `=` | 7.4 | 30.0 | 5.6 | 0.1 | 2.6 | **51.9** | 0.7 | 0.0 | 1.7 |
+So far we only looked at the `=` row. In fact **every position does the same thing**, each looking for the information it needs. The figure below shows all 9 rows of layer 1, head 3: each row is "who looks", each column is "looks at", and each cell is a share in %, darker for higher. The outlined `=` row at the bottom is the 30% and 52% computed above; `·` means it cannot see later characters.
 
 ![The whole attention table is computed at once](../images/lesson1_attention_table_en.svg)
 

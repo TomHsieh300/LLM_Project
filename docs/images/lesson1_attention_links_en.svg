@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 560" width="940" height="560" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 380" width="940" height="380" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
-<rect width="940" height="560" fill="#ffffff"/>
+<rect width="940" height="380" fill="#ffffff"/>
 <text x="470.0" y="34.0" font-size="16.5" text-anchor="middle" fill="#111" font-weight="700">"=" reaches every earlier character in one step with attention (real numbers: layer 1, head 3)</text>
 <path d="M 830 278 C 830 62, 110 62, 110 278" fill="none" stroke="#9ca3af" stroke-width="2.4" stroke-opacity="0.45"/>
 <path d="M 830 278 C 830 84, 200 84, 200 278" fill="none" stroke="#15803d" stroke-width="7.4" stroke-opacity="0.74"/>
@@ -12,54 +12,21 @@
 <path d="M 830 278 C 830 216, 740 216, 740 278" fill="none" stroke="#9ca3af" stroke-width="0.8" stroke-opacity="0.35"/>
 <rect x="90" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="110.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">\n</text>
-<text x="110.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">2.8</text>
-<text x="110.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">0.50</text>
-<text x="110.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">7.4%</text>
 <rect x="180" y="280" width="40" height="40" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
 <text x="200.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">3</text>
-<text x="200.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">10.7</text>
-<text x="200.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">1.90</text>
-<text x="200.0" y="408.0" font-size="14" text-anchor="middle" fill="#15803d" font-weight="700">30.0%</text>
 <rect x="270" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="290.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">8</text>
-<text x="290.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">1.3</text>
-<text x="290.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">0.22</text>
-<text x="290.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">5.6%</text>
 <rect x="360" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="380.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">5</text>
-<text x="380.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-22.8</text>
-<text x="380.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-4.02</text>
-<text x="380.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">0.1%</text>
 <rect x="450" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="470.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">+</text>
-<text x="470.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-3.2</text>
-<text x="470.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-0.57</text>
-<text x="470.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">2.6%</text>
 <rect x="540" y="280" width="40" height="40" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2.5"/>
 <text x="560.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">2</text>
-<text x="560.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">13.8</text>
-<text x="560.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">2.44</text>
-<text x="560.0" y="408.0" font-size="14" text-anchor="middle" fill="#15803d" font-weight="700">51.9%</text>
 <rect x="630" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="650.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">4</text>
-<text x="650.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-10.5</text>
-<text x="650.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-1.85</text>
-<text x="650.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">0.7%</text>
 <rect x="720" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
 <text x="740.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">7</text>
-<text x="740.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-28.1</text>
-<text x="740.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-4.97</text>
-<text x="740.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">0.0%</text>
 <rect x="810" y="280" width="40" height="40" rx="6" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
 <text x="830.0" y="307.0" font-size="19" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">=</text>
-<text x="830.0" y="352.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-5.7</text>
-<text x="830.0" y="380.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">-1.01</text>
-<text x="830.0" y="408.0" font-size="14" text-anchor="middle" fill="#111" font-weight="normal">1.7%</text>
-<text x="76.0" y="352.0" font-size="13" text-anchor="end" fill="#6b7280" font-weight="normal">Q·K</text>
-<text x="76.0" y="380.0" font-size="13" text-anchor="end" fill="#6b7280" font-weight="normal">÷ √32</text>
-<text x="76.0" y="408.0" font-size="13" text-anchor="end" fill="#6b7280" font-weight="normal">softmax</text>
-<line x1="80" y1="390" x2="860" y2="390" stroke="#e5e7eb"/>
-<text x="470.0" y="450.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">The thicker the line, the more "=" takes from that character.</text>
-<text x="470.0" y="474.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">"3" is 7 characters away yet is reached in one step and gets 30%; "7" right next door gets 0.0%. What counts is how well Q and K match, not distance.</text>
-<text x="470.0" y="498.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">The new vector of "=" = each character's V × the share above, added up. 2 and 3 are the hundreds digits the first answer digit needs.</text>
+<text x="470.0" y="356.0" font-size="13" text-anchor="middle" fill="#374151" font-weight="normal">The thicker the line, the more "=" takes from that character.</text>
 </svg>
