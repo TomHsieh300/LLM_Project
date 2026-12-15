@@ -129,6 +129,8 @@ What if a model only **memorizes**? The N-gram in the next section is a model th
 | 2018 onward | GPT, BERT, GPT-3, ChatGPT, Claude… | Scale the Transformer up and up |
 
 > 📖 When you read *Attention Is All You Need*, note this: the first sentence of the abstract says the leading models at the time were RNNs or CNNs. That describes the **old methods**. The Transformer removed both (dispensing with recurrence and convolutions entirely). So you don't need to learn CNNs before learning LLMs.
+>
+> This paper matters a lot. Read it with the guide: **[Reading guide: *Attention Is All You Need*](01a_reading_guide_attention_is_all_you_need.md)**. It tells you which sections to read first and which lesson and which lines of `model.py` each section matches.
 
 ### Try an N-gram for real
 
@@ -160,6 +162,52 @@ The problem: it never sees 385 or 24 at all. **Whatever the problem, as long as 
 - The Transformer also sees the whole problem, but it learned a rule rather than a table of answers, so it can work out problems it never saw.
 
 (Real N-grams add techniques such as smoothing and backoff to handle combinations they have not seen. None of that changes the basic limits: they see only the previous n words, and they only count.)
+
+### What is an RNN?
+
+RNNs appear only in this lesson. None of the later lessons use them. Here you only need to know that they are how things were done before the Transformer, and what their two weaknesses are.
+
+The neural network in lesson 0 takes in **all its inputs at once**: "nice weather, free time, tired" go in together as three numbers, and one result comes out. But text arrives one character at a time, and its length varies. An RNN handles that like this:
+
+> **Keep a "memory" and read one character at a time. For each character, compute a new memory from "this character + the old memory".**
+
+```
+new memory = neural network( this character, old memory )
+```
+
+This "neural network" is one layer of neurons like in lesson 0, with weights and biases. The key point: **every position uses the same weights**, reused over and over.
+
+Reading `385+247=`:
+
+| Step | Character read | Computes |
+|---|---|---|
+| 1 | `3` | memory 1 = net(`3`, empty memory) |
+| 2 | `8` | memory 2 = net(`8`, memory 1) |
+| 3 | `5` | memory 3 = net(`5`, memory 2) |
+| … | … | … |
+| 8 | `=` | memory 8 = net(`=`, memory 7) → use it to predict the next character |
+
+Only memory 8 is used to predict the first digit of the answer. So information about the `3` has to **ride along inside the memory and be passed 7 times** before it reaches `=`.
+
+![RNN: read one character at a time and pass the memory along](../images/lesson1_rnn_en.svg)
+
+**Weakness ①: no parallelism.** Memory 2 waits for memory 1, memory 3 waits for memory 2, and so on. 8 characters take 8 computations in a row, none at the same time. The GPU's strength is "thousands of computations at once", so with an RNN queuing like this, the GPU spends most of its time waiting.
+
+**Weakness ②: things passed a long way get forgotten.** The memory has a fixed size, and every new character gets mixed into it, so older information gets diluted. Look at it with a **made-up rule for illustration**: say each new character keeps only half of the old memory.
+
+```
+new memory = 0.5 × old memory + this character
+```
+
+Track only how much of the `3` is left:
+
+| After reading | `3` | `8` | `5` | `+` | `2` | `4` | `7` | `=` |
+|---|---|---|---|---|---|---|---|---|
+| `3` left | 3 | 1.5 | 0.75 | 0.375 | 0.188 | 0.094 | 0.047 | **0.023** |
+
+After 7 hand-offs, 3 × 0.5⁷ = 3 ÷ 128 ≈ 0.023, under 1% is left. Yet the first digit of the answer, `6`, is exactly the one that needs that `3` (3 + 2 + carry = 6).
+
+The 0.5 is a number picked for illustration. A real RNN learns its rule, and its memory is a whole list of numbers, not one number. But it has the same "keeps shrinking as it is multiplied along" problem, which makes long-distance relationships hard to learn during training. This is called the **vanishing gradient**. The later **LSTM** added "gates" that decide which memories to keep and which to forget, which helped a lot. But it still reads one character at a time, so weakness ① remains.
 
 ### How RNNs and Transformers differ
 
