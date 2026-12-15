@@ -218,12 +218,95 @@ To write the `6` of 632, the model needs the `3` at the very start and the `2` i
 - An **RNN** reads one character at a time and passes its memory along. Information about the `3` has to be passed 7 times to reach `=`, and the longer the sentence, the more likely it is lost on the way. Also, character t has to wait for character t−1 to finish, so it can only compute one after another.
 - A **Transformer** lets `=` connect **directly** to every character with attention. However far away, it is always one step. All positions can be computed at the same time.
 
-So the Transformer solved two things:
+What do those two sentences mean? Below we open up the trained addition model and look at the **real attention numbers** it computes for `385+247=`. (What the model actually reads is `\n385+247=`, with a newline at the start, so there are 9 positions.)
 
-1. **Parallelism**: it looks at the whole text at once, and all positions are computed at the same time → it can make full use of the GPU → it can use huge amounts of compute.
-2. **Long range**: with attention, any two words connect directly. Information does not have to be passed down the line like in a game of telephone.
+#### How "connect directly" works: four steps
 
-Lesson 3 computes, step by step, how attention "connects" to the other positions.
+Take the `=` position. It has to decide what to write next, so it goes looking for information earlier in the text.
+
+**① Every character first becomes a vector.** Each character becomes 128 numbers that hold "which character I am" and "which position I am at" (lesson 2 covers this).
+
+**② Every character computes three things.** All three come from multiplying by weights like those in lesson 0, and the weights are learned in training:
+
+| Name | Meaning |
+|---|---|
+| **Q** (Query, question) | What am I looking for? |
+| **K** (Key, label) | What am I? |
+| **V** (Value, content) | What I hand over if I am picked |
+
+**③ `=` takes its own Q and computes a "match score" with the K of every earlier character.** It is the dot product Q·K, divided by √32 (each head's Q and K in this model have 32 numbers). These are the real numbers from layer 1, head 3:
+
+| Earlier character | `\n` | `3` | `8` | `5` | `+` | `2` | `4` | `7` | `=` |
+|---|---|---|---|---|---|---|---|---|---|
+| Q·K | 2.8 | **10.7** | 1.3 | −22.8 | −3.2 | **13.8** | −10.5 | −28.1 | −5.7 |
+| ÷ √32 | 0.50 | 1.90 | 0.22 | −4.02 | −0.57 | 2.44 | −1.85 | −4.97 | −1.01 |
+| after softmax | 7.4% | **30.0%** | 5.6% | 0.1% | 2.6% | **51.9%** | 0.7% | 0.0% | 1.7% |
+
+This softmax is the same one used in lesson 0's output layer: it turns the scores into shares that add up to 100%.
+
+**④ Add up every character's V using those shares.**
+
+```
+new vector of = = 7.4% × V(\n) + 30.0% × V(3) + 5.6% × V(8) + … + 51.9% × V(2) + …
+```
+
+The result: about 30% of the new vector for `=` comes from `3`, and 52% from `2`. **Those are exactly the two digits the first digit of the answer needs** (3 + 2 + carry = 6).
+
+!["=" reaches every earlier character in one step with attention](../images/lesson1_attention_links_en.svg)
+
+That is what "connect directly" means:
+
+- `3` is 7 characters away from `=`, yet `=` gets its information with one Q·K. It is not passed along box by box as in an RNN, so it is not diluted on the way.
+- **Distance does not affect the score**: `3` is far away and gets 30%; `7` is right next door and gets 0.0%. Who gets picked depends only on how well Q and K match.
+
+Nobody taught it to "look at the hundreds digits". It learned that during training, in order to guess the next character correctly.
+
+#### More than one head: looking for different things at once
+
+This model has 4 heads per layer, and each head has its own Q, K and V weights, so each looks for something different. What the `=` position attends to most in a few of the heads:
+
+| Layer, head | What `=` attends to most | Which happens to be |
+|---|---|---|
+| layer 1, head 3 | `2` 51.9%, `3` 30.0% | the two hundreds digits |
+| layer 1, head 2 | `4` 93.7% | the tens digit of 247 |
+| layer 3, head 4 | `5` 51.8%, `7` 46.2% | the two ones digits (which decide the first carry) |
+
+This is called **multi-head attention**, and lesson 3 covers it.
+
+(To be honest: reading a head as "it looks for the hundreds digits" is a guess from the numbers. Also, after layer 2 every position's vector already mixes in information from other characters, so in layer 3 the `5` and `7` are no longer exactly the original characters.)
+
+#### What "all positions computed at the same time" means
+
+So far we only looked at the `=` row. In fact **every position does the same thing**, each looking for the information it needs. All 9 rows of layer 1, head 3 (in %; `·` means it cannot see later characters):
+
+| Who looks ↓ / looks at → | `\n` | `3` | `8` | `5` | `+` | `2` | `4` | `7` | `=` |
+|---|---|---|---|---|---|---|---|---|---|
+| `\n` | 100 | · | · | · | · | · | · | · | · |
+| `3` | 30.6 | 69.4 | · | · | · | · | · | · | · |
+| `8` | 24.0 | 5.2 | 70.8 | · | · | · | · | · | · |
+| `5` | 93.0 | 2.0 | 1.0 | 4.0 | · | · | · | · | · |
+| `+` | 25.2 | 59.0 | 2.4 | 0.5 | 12.9 | · | · | · | · |
+| `2` | 1.5 | 5.4 | 85.8 | 1.4 | 0.2 | 5.7 | · | · | · |
+| `4` | 23.0 | 0.8 | 18.8 | 45.9 | 5.8 | 0.4 | 5.2 | · | · |
+| `7` | 76.2 | 0.6 | 0.1 | 0.4 | 21.9 | 0.3 | 0.0 | 0.6 | · |
+| `=` | 7.4 | 30.0 | 5.6 | 0.1 | 2.6 | **51.9** | 0.7 | 0.0 | 1.7 |
+
+![The whole attention table is computed at once](../images/lesson1_attention_table_en.svg)
+
+The key point: **no row of this table has to wait for another row.** The `=` row needs only the Q of `=` and everyone's K. It does not need the result of the `7` row.
+
+So the whole 9 × 9 table can be computed with **one matrix multiply**, which is `q @ k.transpose(-2, -1)` in `model.py`. The GPU computes all 81 cells at once. An RNN has to go memory 1 → memory 2 → … → memory 9, queuing for 9 computations.
+
+The `·` cells in the upper right are the **causal mask**: each character can only see itself and earlier characters. The code sets those cells to −∞ first, and after softmax they become 0.
+
+**One thing that is easy to mix up**: "computed at the same time" means that for **a piece of text that is already given**, all positions can be computed together. That is how training works: all 9 positions each guess their own next character in one pass. But **generating an answer**, as in the table in 1.1, still happens one character at a time: the `6` has to be written before the `3` can be computed.
+
+#### Summary: the Transformer solved two things
+
+1. **Parallelism**: it looks at the whole text at once, and the whole table is one matrix multiply → it can make full use of the GPU → it can use huge amounts of compute. (This fixes the RNN's weakness ①.)
+2. **Long range**: any two characters are matched directly with Q·K, one step however far apart. Information does not have to be passed down the line like in a game of telephone. (This fixes the RNN's weakness ②.)
+
+How Q, K and V are computed from the vectors, why we divide by √32, and how the heads are joined back together, lesson 3 computes step by step.
 
 ### Why is AI so strong now?
 
