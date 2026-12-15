@@ -584,18 +584,51 @@ for step in range(...):
 
 ### Why clear the slopes
 
-PyTorch is designed so that every `loss.backward()` **adds** the new slopes to `.grad` instead of replacing them.
+**First, one fact: `.grad` is a box that adds up.**
 
-If you forget to clear them:
+Every parameter has a box next to it, `w.grad`, that holds its slope. When `loss.backward()` computes a new slope, it **does not write it into the box over the old one. It adds it to what is already there**:
 
-- In round 2 the true slope is −9.2.
-- But `w.grad` becomes −28 + (−9.2) = **−37.2**, which mixes in last round's old slope.
-- The step is too big. w jumps from 1.4 to 3.26, and loss goes **up** from 3.61 to 10.4.
-- After that w keeps overshooting and swinging back and forth. At round 200 the loss is still 29. It never learns.
+```
+w.grad = what was already in the box + the slope computed this round
+```
+
+③ update only looks at the box: `w -= 0.05 × w.grad`. So if the box is never emptied, ③ does not use "this round's slope". It uses "the sum of every round's slope so far".
+
+Here are the first 4 rounds of `lesson0_gd.py`, both ways. Only w is shown; b behaves the same way.
+
+**Cleared: each round uses only its own slope**
+
+| Round | w this round | loss | true slope this round | number in the box | w after the step |
+|---|---|---|---|---|---|
+| 1 | 0 | 33 | −28 | −28 | 1.40 |
+| 2 | 1.40 | 3.61 | −9.2 | −9.2 | 1.86 |
+| 3 | 1.86 | 0.41 | −3.0 | −3.0 | 2.01 |
+| 4 | 2.01 | 0.06 | −1.0 | −1.0 | 2.06 |
+
+The closer w gets to 2, the smaller the slope and the smaller the step, so w settles near 2.
+
+**Never cleared: the box fills up with old slopes**
+
+| Round | w this round | loss | true slope this round | number in the box | w after the step |
+|---|---|---|---|---|---|
+| 1 | 0 | 33 | −28 | −28 | 1.40 |
+| 2 | 1.40 | 3.61 | −9.2 | −28 − 9.2 = **−37.2** | **3.26** |
+| 3 | 3.26 | 10.4 | **+15.8** | −37.2 + 15.8 = **−21.4** | **4.33** |
+| 4 | 4.33 | 38.2 | **+30.2** | −21.4 + 30.2 = +8.8 | 3.89 |
+
+Round by round:
+
+- **Round 2**: this round's slope is only −9.2, meaning "go up a little more". But the box still holds −28 from round 1, so it becomes −37.2, a step 4 times too big. w jumps from 1.40 to 3.26, past 2.
+- **Round 3**: w = 3.26 is too big, so this round's slope is **+15.8**, meaning "w should go down". But the box holds −21.4, still negative, so ③ pushes w **up** again, to 4.33. **This round's slope says down, yet w goes up**, because the old slopes outweigh the new one.
+- **Round 4**: w = 4.33 is even worse, and this round's slope is +30.2. The box finally turns positive, but only +8.8, so w only comes back to 3.89.
+
+The box always mixes in every earlier round's slope, so it reacts too late: it keeps pushing when it should stop, and once w overshoots it cannot pull it back. w keeps swinging back and forth around 2, and at round 200 the loss is still 29. The red line in the chart below is that swinging:
 
 ![Clearing the slopes vs forgetting to](../images/lesson0_training_curves_en.svg)
 
-So every round ends by clearing the slopes, and the next round uses only its own.
+**A slope tells you which way to go from where you are now.** Last round's slope was computed at last round's position, and once you move it no longer applies. So every round ends by emptying the box, and the next round uses only the slope for its own position.
+
+(Why does PyTorch add instead of replace? Sometimes you deliberately call `backward()` several times to add up slopes before taking one step. That is an advanced technique for later. For lesson 0, just remember to clear every round.)
 
 ### The small example is the same as real training
 
