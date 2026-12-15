@@ -20,6 +20,7 @@
 | `lesson3_attention.py` | 第 3 課：打開訓練好的加法模型的一層 attention，印出每一步（Q、K、V、√d、mask、head） |
 | `lesson4_block.py` | 第 4 課：跟著一個向量走過訓練好的加法模型的每一層，並一次拆掉一個零件看會壞掉什麼 |
 | `lesson5_loss.py` | 第 5 課：把訓練好的加法模型的 loss 一個字元一個字元算出來，分成題目和答案兩部分，並算出理論最低值 |
+| `lesson6_generate.py` | 第 6 課：看加法模型一個字一個字生成，並實測 temperature 和 top-k 會讓它少答對幾題 |
 | `make_data.py` / `quiz_add.py` | 加法實驗：測試模型是「學會規則」還是「死背」 |
 
 ## 快速開始
