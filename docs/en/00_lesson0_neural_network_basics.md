@@ -475,6 +475,73 @@ slope of w = −28    slope of b = −10
 
 Both are negative, so making w and b bigger lowers the loss. That makes sense: every prediction is 0, which is too small.
 
+#### Where −28 and −10 come from
+
+There are two ways to get them, and they agree.
+
+**Method 1: nudge a little and watch the loss (the approach from section 0.3)**
+
+Change w from 0 to 0.01 (b stays put). The predictions become `0.01 × x`:
+
+| x | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| prediction | 0 | 0.01 | 0.02 | 0.03 | 0.04 |
+| correct answer | 1 | 3 | 5 | 7 | 9 |
+| difference² | 1 | 8.9401 | 24.8004 | 48.5809 | 80.2816 |
+
+loss = 163.603 ÷ 5 = 32.7206, which is 0.2794 less than the original 33.
+
+```
+slope of w ≈ change in loss ÷ size of the nudge = −0.2794 ÷ 0.01 ≈ −28
+```
+
+Change b from 0 to 0.01 (w stays put). All 5 predictions become 0.01, and loss = 32.9001, which is 0.0999 less.
+
+```
+slope of b ≈ −0.0999 ÷ 0.01 ≈ −10
+```
+
+That is what a slope means: **nudge this parameter up a little, see how much the loss changes, and divide by the size of the nudge.** A negative slope means the loss goes down when the parameter goes up.
+
+**Method 2: compute it with a formula (what `loss.backward()` actually does)**
+
+The loss is an average over the 5 points:
+
+```
+loss = average( (prediction − answer)² ),  where prediction = w × x + b
+```
+
+Take the derivative with respect to w and b (the derivative of a square is "2 × what's inside"):
+
+```
+slope of w = average( 2 × (prediction − answer) × x )
+slope of b = average( 2 × (prediction − answer) × 1 )
+```
+
+At the start w = b = 0, so every prediction is 0. Point by point:
+
+| x | prediction − answer | 2 × difference | × x (for w) | × 1 (for b) |
+|---|---|---|---|---|
+| 0 | −1 | −2 | 0 | −2 |
+| 1 | −3 | −6 | −6 | −6 |
+| 2 | −5 | −10 | −20 | −10 |
+| 3 | −7 | −14 | −42 | −14 |
+| 4 | −9 | −18 | −72 | −18 |
+| **sum** | | | **−140** | **−50** |
+| **÷ 5** | | | **−28** | **−10** |
+
+What the table shows:
+
+- **2 × difference**: the further off a point is, the harder it pushes. The point whose answer is 9 is off by 9, so it pushes hardest.
+- **w also gets multiplied by x**: w's job is "multiply by x", so points with a bigger x affect w more. The point with x = 0 has no effect on w at all, so its cell is 0.
+- **b gets multiplied by 1**: b does the same thing to every point, it just "adds on".
+
+This is the rule from stop 2 of section 0.4: **a weight's slope = the slope of the neuron at the line's end × the number coming in at the line's start.** Here the line's end is the prediction, and each point's slope there is 2 × difference (averaged over the 5 points at the end). The number coming in is x. As in section 0.4, the bias is added in "times 1", so it gets multiplied by 1.
+
+`loss.backward()` does Method 2 automatically. Method 1 is a way to check it.
+
+#### Back to round 1
+
 **③ update**: take a small step against the slope.
 
 ```
