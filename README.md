@@ -17,6 +17,7 @@ This project implements a language model in about 300 lines of Python (PyTorch).
 | `lesson0_gd.py` | Lesson 0: gradient descent with two parameters, to see how a weight and a bias are found |
 | `lesson1_ngram.py` | Lesson 1: an N-gram model built only by counting, to compare with the Transformer on addition |
 | `lesson2_bpe.py` | Lesson 2: a tiny BPE tokenizer trained from scratch, showing how merges turn characters into subword tokens |
+| `lesson3_attention.py` | Lesson 3: opens one attention layer of the trained addition model and prints every step (Q, K, V, √d, mask, heads) |
 | `make_data.py` / `quiz_add.py` | Addition experiment: does the model learn the rule or memorize the answers? |
 
 ## Quick start

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 520" width="940" height="520" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+<rect width="940" height="520" fill="#ffffff"/>
+<text x="470.0" y="32.0" font-size="17" text-anchor="middle" fill="#111" font-weight="700">Q、K、V 從哪來，head 怎麼切（第 1 層，「=」這個位置）</text>
+<rect x="370" y="58" width="200" height="40" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="470.0" y="83.0" font-size="15" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">x  (128)</text>
+<text x="585.0" y="83.0" font-size="12" text-anchor="start" fill="#6b7280" font-weight="normal">「=」的向量 x（128 個數字，先經過 LayerNorm）</text>
+<line x1="470" y1="100" x2="470" y2="132" stroke="#374151" stroke-width="1.5" marker-end="url(#ah)"/>
+<text x="490.0" y="121.0" font-size="12.5" text-anchor="start" fill="#6b7280" font-weight="normal">self.qkv：一個線性層，128 → 384</text>
+<rect x="110" y="136" width="720" height="40" rx="6" fill="#ffffff" stroke="#9ca3af" stroke-width="1.2"/>
+<text x="470.0" y="161.0" font-size="15" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">qkv  (384)</text>
+
+<line x1="225" y1="178" x2="225" y2="208" stroke="#374151" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="110" y="212" width="230" height="38" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+<text x="225.0" y="236.0" font-size="15" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">Q  (128)</text>
+<rect x="110" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="137.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h1</text>
+<rect x="168" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="195.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h2</text>
+<rect x="226" y="290" width="54" height="36" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="2.4"/>
+<text x="253.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">h3</text>
+<rect x="284" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="311.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h4</text>
+<line x1="110" y1="252" x2="110" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<line x1="340" y1="252" x2="338" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<text x="225.0" y="342.0" font-size="11.5" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">32 + 32 + 32 + 32</text>
+<line x1="470" y1="178" x2="470" y2="208" stroke="#374151" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="355" y="212" width="230" height="38" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+<text x="470.0" y="236.0" font-size="15" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">K  (128)</text>
+<rect x="355" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="382.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h1</text>
+<rect x="413" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="440.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h2</text>
+<rect x="471" y="290" width="54" height="36" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="2.4"/>
+<text x="498.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">h3</text>
+<rect x="529" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="556.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h4</text>
+<line x1="355" y1="252" x2="355" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<line x1="585" y1="252" x2="583" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<text x="470.0" y="342.0" font-size="11.5" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">32 + 32 + 32 + 32</text>
+<line x1="715" y1="178" x2="715" y2="208" stroke="#374151" stroke-width="1.5" marker-end="url(#ah)"/>
+<rect x="600" y="212" width="230" height="38" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1.6"/>
+<text x="715.0" y="236.0" font-size="15" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">V  (128)</text>
+<rect x="600" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="627.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h1</text>
+<rect x="658" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="685.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h2</text>
+<rect x="716" y="290" width="54" height="36" rx="4" fill="#dcfce7" stroke="#15803d" stroke-width="2.4"/>
+<text x="743.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">h3</text>
+<rect x="774" y="290" width="54" height="36" rx="4" fill="#ffffff" stroke="#9ca3af" stroke-width="1"/>
+<text x="801.0" y="313.0" font-size="13" text-anchor="middle" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">h4</text>
+<line x1="600" y1="252" x2="600" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<line x1="830" y1="252" x2="828" y2="288" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+<text x="715.0" y="342.0" font-size="11.5" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">32 + 32 + 32 + 32</text>
+<text x="485.0" y="199.0" font-size="12.5" text-anchor="start" fill="#6b7280" font-weight="normal">split(128)：切成三段</text>
+<rect x="275" y="262" width="390" height="20" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="0"/>
+<text x="470.0" y="276.0" font-size="12.5" text-anchor="middle" fill="#6b7280" font-weight="normal">view：每段再切成 4 個 head，每個 32 個數字</text>
+<text x="470.0" y="368.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">head 3 用的就是這三塊</text>
+<rect x="110" y="384" width="720" height="118" rx="6" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.2"/>
+<text x="130.0" y="408.0" font-size="13.5" text-anchor="start" fill="#111" font-weight="700">head 3 的 Q·K：32 個數字兩兩相乘再加總</text>
+<text x="190.0" y="434.0" font-size="14" text-anchor="end" fill="#2563eb" font-weight="700" font-family="Consolas,'Courier New',monospace">Q(=)</text>
+<text x="205.0" y="434.0" font-size="14" text-anchor="start" fill="#2563eb" font-weight="normal" font-family="Consolas,'Courier New',monospace">[ -0.622, -0.153,  1.092,  1.797, … ]</text>
+<text x="190.0" y="458.0" font-size="14" text-anchor="end" fill="#d97706" font-weight="700" font-family="Consolas,'Courier New',monospace">K(3)</text>
+<text x="205.0" y="458.0" font-size="14" text-anchor="start" fill="#d97706" font-weight="normal" font-family="Consolas,'Courier New',monospace">[  0.831, -1.369,  1.028,  0.707, … ]</text>
+<text x="190.0" y="482.0" font-size="14" text-anchor="end" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">×</text>
+<text x="205.0" y="482.0" font-size="14" text-anchor="start" fill="#111" font-weight="normal" font-family="Consolas,'Courier New',monospace">[ -0.517,  0.209,  1.122,  1.270, … ]  →  sum of 32 = 10.72</text>
+<text x="810.0" y="434.0" font-size="13" text-anchor="end" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">Q(=) · K(3) = 10.72</text>
+<text x="810.0" y="458.0" font-size="13" text-anchor="end" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">Q(=) · K(2) = 13.81</text>
+</svg>

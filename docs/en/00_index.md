@@ -11,7 +11,7 @@ Each lesson maps to code in the project. We suggest you **keep the code open whi
 | [Lesson 1](01_what_is_a_language_model.md) | What is a language model: predicting the next character | `lesson1_ngram.py` | 45 min |
 | [Reading guide](01a_reading_guide_attention_is_all_you_need.md) | Reading guide to the paper *Attention Is All You Need*: three passes, matched to `model.py` | `model.py` | three passes, about 100 min in total |
 | [Lesson 2](02_tokenizer_and_embedding.md) | How text becomes numbers: Tokenizer and Embedding | `tokenizer.py`, `model.py`, `lesson2_bpe.py` | 60 min |
-| [Lesson 3](03_attention.md) | **Attention**: the heart of the Transformer | `model.py` → `CausalSelfAttention` | 90 min |
+| [Lesson 3](03_attention.md) | **Attention**: the heart of the Transformer | `model.py` → `CausalSelfAttention`, `lesson3_attention.py` | 120 min |
 | [Lesson 4](04_transformer_block.md) | Assembling the Transformer: MLP, residual, LayerNorm | `model.py` → `MLP`, `Block`, `GPT` | 60 min |
 | [Lesson 5](05_training.md) | How the model "learns": loss, backpropagation, optimizer | `train.py` | 60 min |
 | [Lesson 6](06_generation.md) | How the model "talks": autoregressive generation and sampling | `model.py` → `generate()`, `generate.py` | 30 min |
