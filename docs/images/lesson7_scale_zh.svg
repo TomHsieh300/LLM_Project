@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 400" width="940" height="400" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif">
+<rect width="940" height="400" fill="#ffffff"/>
+<text x="470.0" y="30.0" font-size="16.5" text-anchor="middle" fill="#111" font-weight="700">模型變大：loss 降低、答對變多（加法資料、4000 步）</text>
+<text x="230.0" y="62.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">val loss − 理論最低值 1.126</text>
+<line x1="60" y1="320" x2="400" y2="320" stroke="#9ca3af"/>
+<line x1="80.0" y1="80" x2="80.0" y2="320" stroke="#f3f4f6"/>
+<text x="80.0" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">10K</text>
+<line x1="195.4" y1="80" x2="195.4" y2="320" stroke="#f3f4f6"/>
+<text x="195.4" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">100K</text>
+<line x1="310.8" y1="80" x2="310.8" y2="320" stroke="#f3f4f6"/>
+<text x="310.8" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">1M</text>
+<polyline points="102.4,116.9 198.2,216.0 299.9,273.2 360.3,284.9" fill="none" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="102.4" cy="116.9" r="4.5" fill="#2563eb"/>
+<text x="102.4" y="104.9" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0.592</text>
+<text x="102.4" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">1 層 / 32</text>
+<circle cx="198.2" cy="216.0" r="4.5" fill="#2563eb"/>
+<text x="198.2" y="204.0" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0.303</text>
+<text x="198.2" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">2 層 / 64</text>
+<circle cx="299.9" cy="273.2" r="4.5" fill="#2563eb"/>
+<text x="299.9" y="261.2" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0.136</text>
+<text x="299.9" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">4 層 / 128</text>
+<circle cx="360.3" cy="284.9" r="4.5" fill="#2563eb"/>
+<text x="360.3" y="272.9" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0.102</text>
+<text x="360.3" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">6 層 / 192</text>
+<text x="230.0" y="378.0" font-size="12" text-anchor="middle" fill="#6b7280" font-weight="normal">參數量（對數刻度）</text>
+<text x="700.0" y="62.0" font-size="13" text-anchor="middle" fill="#111" font-weight="700">200 題沒看過的加法答對幾 %</text>
+<line x1="530" y1="320" x2="870" y2="320" stroke="#9ca3af"/>
+<line x1="550.0" y1="80" x2="550.0" y2="320" stroke="#f3f4f6"/>
+<text x="550.0" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">10K</text>
+<line x1="665.4" y1="80" x2="665.4" y2="320" stroke="#f3f4f6"/>
+<text x="665.4" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">100K</text>
+<line x1="780.8" y1="80" x2="780.8" y2="320" stroke="#f3f4f6"/>
+<text x="780.8" y="338.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal" font-family="Consolas,'Courier New',monospace">1M</text>
+<polyline points="572.4,320.0 668.2,208.4 769.9,116.0 830.3,87.2" fill="none" stroke="#15803d" stroke-width="2.2"/>
+<circle cx="572.4" cy="320.0" r="4.5" fill="#15803d"/>
+<text x="572.4" y="308.0" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">0.0%</text>
+<text x="572.4" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">1 層 / 32</text>
+<circle cx="668.2" cy="208.4" r="4.5" fill="#15803d"/>
+<text x="668.2" y="196.4" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">46.5%</text>
+<text x="668.2" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">2 層 / 64</text>
+<circle cx="769.9" cy="116.0" r="4.5" fill="#15803d"/>
+<text x="769.9" y="104.0" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">85.0%</text>
+<text x="769.9" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">4 層 / 128</text>
+<circle cx="830.3" cy="87.2" r="4.5" fill="#15803d"/>
+<text x="830.3" y="75.2" font-size="12" text-anchor="middle" fill="#111" font-weight="700" font-family="Consolas,'Courier New',monospace">97.0%</text>
+<text x="830.3" y="356.0" font-size="11" text-anchor="middle" fill="#6b7280" font-weight="normal">6 層 / 192</text>
+<text x="700.0" y="378.0" font-size="12" text-anchor="middle" fill="#6b7280" font-weight="normal">參數量（對數刻度）</text>
+</svg>

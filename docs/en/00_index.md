@@ -15,7 +15,7 @@ Each lesson maps to code in the project. We suggest you **keep the code open whi
 | [Lesson 4](04_transformer_block.md) | Assembling the Transformer: MLP, residual, LayerNorm | `model.py` → `MLP`, `Block`, `GPT`, `lesson4_block.py` | 90 min |
 | [Lesson 5](05_training.md) | How the model "learns": loss, backpropagation, optimizer | `train.py`, `lesson5_loss.py` | 75 min |
 | [Lesson 6](06_generation.md) | How the model "talks": autoregressive generation and sampling | `model.py` → `generate()`, `generate.py`, `lesson6_generate.py` | 60 min |
-| [Lesson 7](07_experiments_and_scale.md) | Hands-on experiments + from mini GPT to ChatGPT | All | 2 hours+ |
+| [Lesson 7](07_experiments_and_scale.md) | Hands-on experiments + from mini GPT to ChatGPT | All, `lesson7_quiz.py` | 2 hours+ |
 | [Lesson 8 (plan)](08_toward_real_llms_plan.md) | Toward real LLMs: SFT, LoRA fine-tuning, agent harness, REINFORCE and GRPO | Not written yet | About 1 to 2 weeks |
 | [Lesson 9 (plan)](09_deploy_to_imx95_plan.md) | Deploying to the FRDM i.MX95: CPU → quantization → NPU → GPU | Not written yet | About 1 to 2 weeks |
 

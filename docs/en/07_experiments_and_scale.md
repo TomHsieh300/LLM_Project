@@ -4,13 +4,14 @@
 
 ## Learning goals
 
-- Feel the effect of "scale" through your own experiments
+- Feel the effect of "scale" through your own experiments: what model size and amount of data each bring
+- Tell whether a model has learned the rule or is memorizing
 - Learn what real LLMs do beyond this project
 - Plan where to go next
 
 ---
 
-## 7.1 Experiment 1: scaling law
+## 7.1 Experiment 1: model size (scaling)
 
 Use the addition data. Train models of different sizes and record the **final val loss** and the **test accuracy**:
 
@@ -23,27 +24,39 @@ Use the addition data. Train models of different sizes and record the **final va
 
 Example commands (use a different `--out` filename each time):
 
-```bash
+```
 python train.py --data data/add.txt --out out/s1.pt --block_size 64 --steps 4000 --n_layer 1 --n_embd 32 --n_head 2
 ```
 
-```bash
-python quiz_add.py --ckpt out/s1.pt
 ```
+python lesson7_quiz.py --ckpt out/s1.pt --data data/add.txt
+```
+
+`lesson7_quiz.py` is the new quiz for this lesson. It tests two kinds of problems: 200 the model **trained on**, and 200 it **never saw**. Section 7.2 uses the first kind; this section looks at the second.
 
 **What to look for**: plot "parameters" against "val loss" (use a log scale for parameters). See how the loss drops as the model gets bigger.
 
 <details>
 <summary>Results measured on the author's laptop (run it yourself first, then look)</summary>
 
-| Settings | Parameters | val loss | Accuracy | Training time |
-|---|---|---|---|---|
-| 1 layer, n_embd 32 | 15,648 | 1.721 | 0/200 | 42 s |
-| 2 layers, n_embd 64 | 105,856 | 1.430 | 44.0% | 66 s |
-| 4 layers, n_embd 128 (default) | 804,864 | 1.260 | 88.5% | 108 s |
-| 6 layers, n_embd 192 | 2,686,848 | 1.225 | 98.0% | 140 s |
+![The effect of model size](../images/lesson7_scale_en.svg)
 
-Bigger models get lower loss and higher accuracy. The trend is clear. But it is **not** a neat straight line, because the loss on this data has a floor. The two numbers in each problem are random, and no model can guess them. You can compute the floor: each problem costs 2 × ln(1000) ≈ 13.8 nats, and each problem has 12.27 characters on average, so the floor is about **1.126** per character. Subtract 1.126 from the val loss and plot again. You get 0.595, 0.304, 0.134, 0.099, and the downward pattern is much easier to see.
+| Settings | Parameters | val loss | val loss − 1.126 | Unseen problems | Training time |
+|---|---|---|---|---|---|
+| 1 layer, n_embd 32 | 15,648 | 1.718 | 0.592 | 0/200 (0%) | 24 s |
+| 2 layers, n_embd 64 | 105,856 | 1.429 | 0.303 | 93/200 (46.5%) | 66 s |
+| 4 layers, n_embd 128 (default) | 804,864 | 1.262 | 0.136 | 170/200 (85.0%) | 129 s |
+| 6 layers, n_embd 192 | 2,686,848 | 1.228 | 0.102 | 194/200 (97.0%) | 182 s |
+
+Bigger models get lower loss and higher accuracy. The trend is clear.
+
+**Why subtract 1.126?** Lesson 5, section 5.2 worked out that the loss on this data has a floor: the two numbers in each problem are random, no model can guess them, and that costs at least 1.126 per character on average. Looking at the raw val loss, 1.718 → 1.228 does not seem like much. After subtracting the floor it is 0.592 → 0.303 → 0.136 → 0.102. The first two times the model grew about 7 times, and "what is left to improve" roughly halved each time; the last time the model grew only 3.3 times, and it shrank by a quarter.
+
+A few things worth noticing:
+
+- **The 1-layer model cannot add at all.** Its val loss of 1.718 is about where lesson 5's default model was at step 500 (1.73): it has learned only the format. The model is too small to learn the rule however long it trains: its loss barely moves from step 1000 (1.745) to step 4000 (1.718).
+- **The 6-layer model suddenly gets better partway through.** Its val loss is still 1.567 at step 1500 and has dropped to 1.276 by step 2250. Lesson 5, section 5.4 showed something similar: accuracy does not rise evenly, it jumps up in one stretch.
+- **The default model scores 85% here, not lesson 5's 87%.** Its val loss of 1.262 is exactly the same as `out/add.pt` (same settings and random seed). The difference is the test: `lesson7_quiz.py` draws a different 200 problems from `quiz_add.py`, and with 200 problems a few either way is normal. The training time of 129 s is also longer than lesson 5's 63 s; the same laptop runs at different speeds from one run to the next, so treat times as rough.
 
 There are only 4 points, and each setting ran only once. Treat this as an illustration, not as a careful scaling law measurement.
 
@@ -51,12 +64,59 @@ There are only 4 points, and each setting ran only once. Treat this as an illust
 
 ## 7.2 Experiment 2: amount of data vs generalization
 
-Change the `60000` in `make_data.py` to make 5,000 problems and 200,000 problems. Train the same model on each:
+The same default model (4 layers, n_embd 128), trained for the same 4000 steps; only the number of problems in the data changes. `make_data.py` takes `--n` for the number of problems:
+
+```
+python make_data.py --n 500 --out data/add500.txt
+```
+
+```
+python train.py --data data/add500.txt --out out/d500.pt --block_size 64 --steps 4000
+```
+
+```
+python lesson7_quiz.py --ckpt out/d500.pt --data data/add500.txt
+```
+
+(With a different `--out` filename, the original `data/add.txt` is not overwritten. Every size uses the same random seed, so the 500 problems are the first 500 of the 60,000.)
+
+Think about:
 
 - With little data, does the model just memorize the problems it has seen? (Accuracy on unseen problems would be very low.)
-- With more data, how much does accuracy go up?
+- How much data does the model need to learn the rule?
 
-This shows: **whether a model learns the rule or just memorizes depends a lot on how much data it gets**.
+<details>
+<summary>Results measured on the author's laptop (run it yourself first, then look)</summary>
+
+![The effect of the amount of data](../images/lesson7_data_en.svg)
+
+| Problems | Times each character was seen | train loss | val loss | Problems it trained on | Problems it never saw |
+|---|---|---|---|---|---|
+| 200 | 3,703 | 0.086 | **5.948** | 100% | **0%** |
+| 500 | 1,484 | 0.109 | **5.646** | 100% | **0%** |
+| 5,000 | 148 | 1.238 | 1.252 | 90.5% | 90.0% |
+| 20,000 | 37 | 1.241 | 1.243 | 87.0% | 92.5% |
+| 60,000 (default) | 12.4 | 1.261 | 1.262 | 80.5% | 85.0% |
+| 200,000 | 3.7 | 1.251 | 1.251 | 88.0% | 89.5% |
+
+(The 200 and 500 rows were tested on 100 problems each, the others on 200. "Times seen" = 4000 steps × 32 × 64 characters ÷ the characters in the training data. 1,000 and 2,000 problems were also planned, but that run hit a CUDA error partway through and was not repeated, so they are not in the table.)
+
+**200 and 500 problems: memorizing.** Every problem it trained on is right, and not a single unseen one. Look at the training run (left of the figure): train loss drops to 0.086, while val loss climbs from 1.853 at step 250 all the way to 5.948. This is lesson 5's diagnosis table, "train keeps going down, val starts going up", the same as the text model in lesson 5's exercise 4.
+
+How far does the memorizing go? Ask the 500-problem model an unseen problem, `137+582=` (answer 719), and it confidently answers `1503`, with every digit above 96.9%. Where does `1503` come from? The training data has `921+582=1503`: the model only recognizes "+582" and copies over the answer it memorized.
+
+**5,000 problems and up: learning the rule.** Problems it trained on and problems it never saw come out about equally well, and train loss and val loss are almost the same. 5,000 problems is only 0.5% of the 1,000,000 possible ones, and the model has learned to carry.
+
+Across the four rows from 5,000 up, accuracy bounces around between 85% and 92.5%, with no "more data is better" trend. The reasons:
+
+- Each setting ran once and was tested on 200 problems, so a few either way is normal. In the 60,000 row, "trained on" (80.5%) is even lower than "never saw" (85.0%), which shows how big that noise is.
+- 4000 steps is fixed. The more data, the fewer times each problem is seen (only 3.7 times for 200,000). This experiment compares "the same amount of training, different amounts of data", not "more data and train longer".
+
+So the conclusion for this data is: **the change from memorizing to learning the rule happens somewhere between 500 and 5,000 problems** (nothing in between was tested). Once there is enough data, more does not help noticeably; to improve further you need a bigger model (7.1) or more training.
+
+Real LLMs face the same trade-off: model size, amount of data and amount of training have to be tuned together, and adding only one of them helps only so much.
+
+</details>
 
 ## 7.3 Experiment 3: train on your own text
 
@@ -66,11 +126,13 @@ Find a plain text file (UTF-8) of 1MB or more and save it as `data/my.txt`. For 
 - Your own articles or notes
 - The code of an open-source project (the model will learn to write things that "look like code")
 
-```bash
+```
 python train.py --data data/my.txt --out out/my.pt --steps 5000 --n_layer 6 --n_embd 192 --n_head 6
 ```
 
 > The laptop used for this course has an RTX 500 with 4GB of GPU memory. If your GPU is that small and you see `CUDA out of memory`, lower `--batch_size` or `--block_size`.
+>
+> The author has not run this section with a 1MB text, so there are no measured results to compare with. What you can expect: with data hundreds of times bigger than `data/input_en.txt`, there should be much less of the word-for-word reciting seen in lesson 6, section 6.5, and val loss should not keep climbing the way it did in lesson 5's exercise 4.
 
 ## 7.4 From mini GPT to ChatGPT / Claude: what is missing?
 
@@ -130,7 +192,7 @@ This table was checked item by item against the original papers and official doc
 | `rope_theta` | 1000000.0 | Uses RoPE |
 | `intermediate_size` | 4864 | MLP hidden layer (this project: 4 × 128 = 512) |
 | `vocab_size` | 151936 | This project's addition data has only 13 |
-| `max_position_embeddings` | 32768 | This project's `block_size` is 128 |
+| `max_position_embeddings` | 32768 | This project's addition model uses 64; the `train.py` default is 128 |
 | `tie_word_embeddings` | true | The input embedding and the output head share the same weights; this project does not do this |
 
 These are all **improvements**, not fundamental changes. The core is still what you have already learned: Embedding → N × (attention + MLP) → predict the next token.
@@ -139,10 +201,10 @@ Sources: [LLaMA](https://arxiv.org/abs/2302.13971), [Llama 2](https://arxiv.org/
 
 ## 7.5 Suggested advanced projects (easy to hard)
 
-1. **Add a KV Cache** and compare generation speed.
-2. **Implement top-p sampling** (Lesson 6, exercise 3).
+1. **Add a KV Cache** and compare generation speed. Lesson 6, section 6.1 worked it out: without a KV cache, generating 4 tokens runs 42 positions, and generating 600 tokens runs 36,384.
+2. **Implement top-p sampling** (Lesson 6, exercise 5).
 3. **Switch to a BPE tokenizer**: use the `tiktoken` package (`pip install tiktoken`) to replace `CharTokenizer`.
-4. **Visualize attention**: save `att` inside `CausalSelfAttention.forward()` and draw it as a heatmap with matplotlib. See which positions the model attends to when it does addition.
+4. **Visualize attention**: lesson 3's `lesson3_attention.py` prints one head's attention weights at the `=` position. Change it to draw heatmaps with matplotlib, covering all 4 layers × 4 heads and every position, and see which positions the model attends to when it does addition.
 5. **Mini instruction fine-tuning**: make 200 examples in the format "Q: ...\nA: ...". First do pretraining on a large text, then fine-tuning on these examples. See whether the model learns the question-and-answer format.
 6. **Switch to RMSNorm + SwiGLU + RoPE** to upgrade the model to a LLaMA-style architecture.
 

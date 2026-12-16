@@ -7,19 +7,27 @@ This is a small version of how an LLM generalizes: it finds patterns in many exa
 
 Usage:
     python make_data.py
+    python make_data.py --n 5000 --out data/add5k.txt    # lesson 7: a smaller data set
     python train.py --data data/add.txt --out out/add.pt --steps 4000 --block_size 64
     python generate.py --ckpt out/add.pt --prompt "123+456=" --tokens 5
 """
 
+import argparse
 import os
 import random
 
+p = argparse.ArgumentParser()
+p.add_argument("--n", type=int, default=60000, help="number of problems")
+p.add_argument("--out", default="data/add.txt")
+args = p.parse_args()
+
 random.seed(0)
-os.makedirs("data", exist_ok=True)
+if os.path.dirname(args.out):
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
 lines = []
-for _ in range(60000):
+for _ in range(args.n):
     a, b = random.randint(0, 999), random.randint(0, 999)
     lines.append(f"{a}+{b}={a + b}")
-with open("data/add.txt", "w", encoding="utf-8", newline="\n") as f:
+with open(args.out, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(lines) + "\n")
-print(f"Wrote data/add.txt: {len(lines)} problems (out of 1,000,000 possible)")
+print(f"Wrote {args.out}: {len(lines)} problems (out of 1,000,000 possible)")

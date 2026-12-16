@@ -21,6 +21,7 @@ This project implements a language model in about 300 lines of Python (PyTorch).
 | `lesson4_block.py` | Lesson 4: follows one vector through every layer of the trained addition model, and removes one piece at a time to see what breaks |
 | `lesson5_loss.py` | Lesson 5: works out the loss of the trained addition model character by character, splits it into question and answer, and computes the lowest possible loss |
 | `lesson6_generate.py` | Lesson 6: watches the addition model generate one character at a time, and measures how temperature and top-k change how many sums it gets right |
+| `lesson7_quiz.py` | Lesson 7: tests an addition model on problems it trained on and problems it never saw, to tell learning the rule from memorizing |
 | `make_data.py` / `quiz_add.py` | Addition experiment: does the model learn the rule or memorize the answers? |
 
 ## Quick start
